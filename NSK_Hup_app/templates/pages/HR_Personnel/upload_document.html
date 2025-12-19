@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload HR Document | NSK Hup App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    {% include 'includes/hr_navbar.html' %}
+    
+    <div class="container mx-auto px-4 py-8 max-w-3xl">
+        <!-- Header -->
+        <div class="mb-8">
+            <a href="{% url 'hr_personnel_documents' %}" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Documents
+            </a>
+            <h1 class="text-3xl font-bold text-gray-800">Upload HR Document</h1>
+            <p class="text-gray-600 mt-2">Upload policies, procedures, forms, and other HR documents</p>
+        </div>
+        
+        <!-- Form -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if messages %}
+                <div class="mb-6">
+                    {% for message in messages %}
+                    <div class="{% if message.tags == 'success' %}bg-green-100 border-green-400 text-green-700{% else %}bg-red-100 border-red-400 text-red-700{% endif %} border px-4 py-3 rounded mb-2">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Document Type -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        Document Type <span class="text-red-500">*</span>
+                    </label>
+                    <select name="document_type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        <option value="">Select document type</option>
+                        {% for type_code, type_name in document_types %}
+                            <option value="{{ type_code }}">{{ type_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Department -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        Department <span class="text-red-500">*</span>
+                    </label>
+                    <select name="department" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        <option value="">Select department</option>
+                        <option value="HR">Human Resources</option>
+                        <option value="IT">Information Technology</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Operations">Operations</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Legal">Legal</option>
+                        <option value="All">All Departments</option>
+                    </select>
+                </div>
+                
+                <!-- Title -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        Document Title <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" 
+                           name="title" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                           placeholder="Enter document title" 
+                           required>
+                </div>
+                
+                <!-- Description -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        Description
+                    </label>
+                    <textarea name="description" 
+                              rows="4" 
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                              placeholder="Enter document description (optional)"></textarea>
+                </div>
+                
+                <!-- File Upload -->
+                <div class="mb-8">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        Document File <span class="text-red-500">*</span>
+                    </label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors">
+                        <i class="fas fa-cloud-upload-alt text-gray-400 text-4xl mb-4"></i>
+                        <p class="text-gray-600 mb-2">Drag and drop your file here or click to browse</p>
+                        <p class="text-gray-500 text-sm mb-4">Max file size: 20MB. Supported formats: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, ZIP</p>
+                        <input type="file" 
+                               name="file" 
+                               id="fileInput" 
+                               class="hidden" 
+                               accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip" 
+                               required>
+                        <label for="fileInput" class="inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg cursor-pointer transition-colors">
+                            <i class="fas fa-upload mr-2"></i>
+                            Choose File
+                        </label>
+                        <div id="fileName" class="mt-4 text-gray-600"></div>
+                    </div>
+                </div>
+                
+                <!-- Buttons -->
+                <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                    <a href="{% url 'hr_personnel_documents' %}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                        <i class="fas fa-upload mr-2"></i>
+                        Upload Document
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // File input handling
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                const fileSize = (file.size / 1024 / 1024).toFixed(2); // MB
+                
+                fileName.innerHTML = `
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 inline-block">
+                        <i class="fas fa-file mr-2 text-blue-500"></i>
+                        <span class="font-medium">${file.name}</span>
+                        <span class="text-sm text-gray-500 ml-2">(${fileSize} MB)</span>
+                    </div>
+                `;
+            } else {
+                fileName.innerHTML = '';
+            }
+        });
+        
+        // Drag and drop
+        const uploadArea = document.querySelector('[class*="border-dashed"]');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('border-blue-400', 'bg-blue-50');
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('border-blue-400', 'bg-blue-50');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('border-blue-400', 'bg-blue-50');
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        });
+    </script>
+</body>
+</html>

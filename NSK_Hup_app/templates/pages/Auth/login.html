@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSK Login</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configure Tailwind and custom colors/fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        // Custom color matching the button design
+                        'primary-blue': '#1e3a8a', 
+                        'forgot-link': '#007bff', 
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center min-h-screen p-4 font-sans">
+
+    <!-- Login Card Container -->
+    <div class="w-full max-w-sm bg-white p-6 md:p-10 rounded-2xl shadow-xl border border-gray-200">
+
+        <!-- Logo/Header Area -->
+        <div class="text-center mb-8">
+            <!-- Updated Logo Area -->
+            <div class="flex flex-col items-center justify-center mb-6">
+                <img 
+                    src="/static/images/Screenshot_2025-11-13_113425-removebg-preview.png" 
+                    onerror="this.onerror=null; this.src='Project\\skhub\\skhub_app\\static\\images\\nsk_logo.png';" 
+                    alt="NSK IT SOLUTIONS Logo" 
+                    class="h-8 md:h-10 mb-4 mx-auto"
+                >
+            </div>
+
+            <!-- Login Prompt -->
+            <p class="text-gray-600 text-base mt-6">
+                Login to your account
+            </p>
+        </div>
+
+        <!-- Login Form Fields -->
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            
+            <!-- Email Input Group -->
+            <div class="mb-4">
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required
+                    class="transition duration-150 ease-in-out w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+                >
+            </div>
+
+            <!-- Password Input Group -->
+            <div class="mb-2">
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                    class="transition duration-150 ease-in-out w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+                >
+            </div>
+
+            <!-- Account Links (Sign Up on left, Forgot Password on right) -->
+            <div class="flex justify-between mb-6">
+                <a href="{% url 'signup' %}" class="text-sm text-forgot-link hover:text-blue-700 font-medium transition duration-150 ease-in-out">
+                    Sign Up
+                </a>
+                
+                <a href="#" class="text-sm text-forgot-link hover:text-blue-700 font-medium transition duration-150 ease-in-out">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <!-- Sign In Button -->
+            <button
+                type="submit"
+                id="signInButton"
+                class="transition duration-150 ease-in-out w-full md:w-3/4 mx-auto block bg-primary-blue hover:bg-blue-800 text-white font-semibold py-2.5 rounded-lg shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2"
+            >
+                Sign in
+            </button>
+        </form>
+
+        <!-- Django Messages Display -->
+        {% if messages %}
+            <div class="mt-4">
+                {% for message in messages %}
+                    <div class="p-3 rounded-lg text-sm
+                        {% if message.tags == 'error' %} 
+                            bg-red-100 text-red-800
+                        {% else %} 
+                            bg-blue-100 text-blue-800 
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Client-side Message Box -->
+        <div id="messageBox" class="mt-4 p-3 bg-blue-100 text-blue-800 rounded-lg text-sm hidden" role="alert">
+            <!-- Message content will be placed here -->
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Optional: Client-side validation before form submission
+         */
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const emailInput = document.getElementById('email').value;
+            const passwordInput = document.getElementById('password').value;
+            const messageBox = document.getElementById('messageBox');
+            
+            // Basic validation check
+            if (!emailInput || !passwordInput) {
+                e.preventDefault(); // Stop form submission
+                messageBox.textContent = "Please enter both email and password.";
+                messageBox.className = "mt-4 p-3 bg-red-100 text-red-800 rounded-lg text-sm";
+                messageBox.classList.remove('hidden');
+            } else {
+                messageBox.classList.add('hidden'); // Hide message box if validation passes
+            }
+        });
+    </script>
+</body>
+</html>

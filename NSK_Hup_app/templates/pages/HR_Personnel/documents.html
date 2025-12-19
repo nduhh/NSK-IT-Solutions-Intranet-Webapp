@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Documents Management | NSK Hup App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .file-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .file-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .file-card:hover .file-icon {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    {% include 'includes/hr_navbar.html' %}
+    
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">HR Documents Management</h1>
+            <p class="text-gray-600 mt-2">Upload, manage, and organize HR documents and policies</p>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-blue-100 p-3 rounded-lg">
+                        <i class="fas fa-file-alt text-blue-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-500">Total Documents</p>
+                        <p class="text-2xl font-bold text-gray-800">{{ total_documents }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-green-100 p-3 rounded-lg">
+                        <i class="fas fa-database text-green-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-500">Total Storage Used</p>
+                        <p class="text-2xl font-bold text-gray-800">{{ total_size_mb }} MB</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-purple-100 p-3 rounded-lg">
+                        <i class="fas fa-upload text-purple-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-500">Upload New</p>
+                        <a href="{% url 'hr_upload_document' %}" class="text-purple-600 font-semibold hover:text-purple-800">
+                            Add Document <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filters and Search -->
+        <div class="bg-white rounded-lg shadow mb-6 p-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Search -->
+                <div class="flex-1">
+                    <form method="get" class="flex">
+                        <input type="text" 
+                               name="search" 
+                               value="{{ search_query }}"
+                               placeholder="Search documents..." 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Filters -->
+                <div class="flex gap-4">
+                    <select name="type" class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="this.form.submit()">
+                        <option value="">All Types</option>
+                        {% for type_code, type_name in document_types %}
+                            <option value="{{ type_code }}" {% if current_type_filter == type_code %}selected{% endif %}>{{ type_name }}</option>
+                        {% endfor %}
+                    </select>
+                    
+                    <select name="department" class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="this.form.submit()">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept }}" {% if current_department_filter == dept %}selected{% endif %}>{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Documents Grid -->
+        {% if documents %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for document in documents %}
+            <div class="bg-white rounded-lg shadow file-card transition-all duration-300">
+                <div class="p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="file-icon">
+                            <i class="{{ document.get_file_icon }} text-3xl"></i>
+                        </div>
+                        <span class="bg-gray-100 text-gray-800 text-xs font-semibold px-3 py-1 rounded-full">
+                            {{ document.get_document_type_display }}
+                        </span>
+                    </div>
+                    
+                    <h3 class="font-bold text-gray-800 text-lg mb-2">{{ document.title }}</h3>
+                    <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ document.description|default:"No description" }}</p>
+                    
+                    <div class="space-y-2 text-sm text-gray-500 mb-6">
+                        <div class="flex items-center">
+                            <i class="fas fa-building mr-2"></i>
+                            <span>{{ document.department }}</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-calendar mr-2"></i>
+                            <span>{{ document.uploaded_at|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-file mr-2"></i>
+                            <span>{{ document.get_file_size }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-2 pt-4 border-t border-gray-100">
+                        <a href="{{ document.file.url }}" target="_blank" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-center py-2 rounded-lg transition-colors">
+                            <i class="fas fa-eye mr-2"></i>View
+                        </a>
+                        <a href="{% url 'hr_download_document' document.id %}" class="flex-1 bg-green-600 hover:bg-green-700 text-white text-center py-2 rounded-lg transition-colors">
+                            <i class="fas fa-download mr-2"></i>Download
+                        </a>
+                        <div class="relative">
+                            <button onclick="toggleActions({{ document.id }})" class="bg-gray-200 hover:bg-gray-300 text-gray-700 p-2 rounded-lg">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <div id="actions-{{ document.id }}" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10 hidden">
+                                <a href="{% url 'hr_edit_document' document.id %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-edit mr-2"></i>Edit
+                                </a>
+                                <form method="post" action="{% url 'hr_delete_document' document.id %}" class="block">
+                                    {% csrf_token %}
+                                    <button type="submit" onclick="return confirm('Are you sure you want to delete this document?')" class="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100">
+                                        <i class="fas fa-trash mr-2"></i>Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-lg shadow p-12 text-center">
+            <i class="fas fa-file-alt text-gray-300 text-6xl mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-700 mb-2">No documents found</h3>
+            <p class="text-gray-500 mb-6">Upload your first HR document to get started</p>
+            <a href="{% url 'hr_upload_document' %}" class="inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                <i class="fas fa-plus-circle mr-2"></i>
+                Upload Document
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        function toggleActions(documentId) {
+            const menu = document.getElementById(`actions-${documentId}`);
+            menu.classList.toggle('hidden');
+            
+            // Close other open menus
+            document.querySelectorAll('[id^="actions-"]').forEach(otherMenu => {
+                if (otherMenu.id !== `actions-${documentId}`) {
+                    otherMenu.classList.add('hidden');
+                }
+            });
+        }
+        
+        // Close menus when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('[id^="actions-"]') && !event.target.closest('[onclick^="toggleActions"]')) {
+                document.querySelectorAll('[id^="actions-"]').forEach(menu => {
+                    menu.classList.add('hidden');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

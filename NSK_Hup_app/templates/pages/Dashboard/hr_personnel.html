@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Personnel Dashboard | NSK Hup App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .scrollable-content {
+            max-height: 250px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e0 #f7fafc;
+        }
+        
+        .scrollable-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scrollable-content::-webkit-scrollbar-track {
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+        
+        .scrollable-content::-webkit-scrollbar-thumb {
+            background-color: #cbd5e0;
+            border-radius: 10px;
+        }
+        
+        .card-hover:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .card-hover-doc {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }        
+        .search-input {
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .event-card {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .event-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.375rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            min-height: 80px;
+            resize: vertical;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            background-color: white;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .required::after {
+            content: "*";
+            color: #ef4444;
+            margin-left: 0.25rem;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            background-color: #f9fafb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload-area:hover {
+            border-color: #3b82f6;
+            background-color: #f0f9ff;
+        }
+        
+        .file-upload-area.dragover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        
+        .file-name {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+            word-break: break-all;
+        }
+        
+        /* Message styles */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .alert-success {
+            background-color: #d1fae5;
+            border: 1px solid #34d399;
+            color: #065f46;
+        }
+        
+        .alert-error {
+            background-color: #fee2e2;
+            border: 1px solid #f87171;
+            color: #7f1d1d;
+        }
+        
+        .alert-warning {
+            background-color: #fef3c7;
+            border: 1px solid #fbbf24;
+            color: #92400e;
+        }
+        
+        /* Document card layout adjustments */
+        .document-card-content {
+            max-height: 300px;
+        }
+        
+        .custom-alert {
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .custom-alert.alert-success {
+            background-color: #d1fae5;
+            border: 1px solid #34d399;
+            color: #065f46;
+        }
+        
+        .custom-alert.alert-error {
+            background-color: #fee2e2;
+            border: 1px solid #f87171;
+            color: #7f1d1d;
+        }
+        
+        .custom-alert.alert-info {
+            background-color: #dbeafe;
+            border: 1px solid #60a5fa;
+            color: #1e40af;
+        }
+        
+        @media (min-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="container mx-auto p-6">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">HR Personnel Dashboard</h1>
+                    <p class="text-gray-600">Welcome, {{ user.get_full_name }} (HR Personnel)</p>
+                </div>
+                <div class="flex space-x-4">
+<a href="{% url 'manage_inspiration' %}" class="bg-orange-600 hover:bg-orange-700 text-white font-medium py-2.5 px-5 rounded-lg transition flex items-center">
+    <i class="fas fa-edit mr-2"></i> Manage Inspiration
+</a>
+                    <a href="{% url 'create_event' %}" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-5 rounded-lg transition flex items-center">
+                        <i class="fas fa-plus mr-2"></i> Create Event
+                    </a>
+                    <a href="{% url 'logout' %}" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-150">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+                <i class="fas 
+                    {% if message.tags == 'success' %}fa-check-circle mr-2
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}fa-times-circle mr-2
+                    {% elif message.tags == 'warning' %}fa-exclamation-triangle mr-2
+                    {% else %}fa-info-circle mr-2{% endif %}">
+                </i>
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto p-6">
+            <!-- Dashboard Cards Grid -->
+            <div class="main-grid grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                
+                <!-- Upcoming HR Events Card (Left Side) -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover transition-all duration-300 lg:col-span-1">
+                    <div class="p-6 border-b border-gray-100">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                                <i class="fas fa-calendar-check text-green-600 mr-2"></i>
+                                Upcoming HR Events
+                            </h3>
+                            <span class="bg-green-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                                {{ upcoming_events|length }} events
+                            </span>
+                        </div>
+                        <p class="text-gray-600 mt-2 text-sm">Schedule and manage HR events, meetings, and training sessions with reminders.</p>
+                        
+                        <!-- Search Bar -->
+                        <div class="mt-4 relative">
+                            <input type="text" 
+                                   id="eventsSearch" 
+                                   placeholder="Search events..." 
+                                   class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 search-input">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <!-- Scrollable Events List -->
+                        <div class="scrollable-content">
+                            <ul class="space-y-4 events-list">
+                                {% if upcoming_events %}
+                                    {% for event in upcoming_events %}
+                                    <li class="event-card p-3 rounded-lg border {% if event.event_type == 'training' %}bg-blue-50 border-blue-100
+                                        {% elif event.event_type == 'meeting' %}bg-green-50 border-green-100
+                                        {% elif event.event_type == 'workshop' %}bg-purple-50 border-purple-100
+                                        {% elif event.event_type == 'seminar' %}bg-orange-50 border-orange-100
+                                        {% elif event.event_type == 'holiday' %}bg-red-50 border-red-100
+                                        {% elif event.event_type == 'celebration' %}bg-pink-50 border-pink-100
+                                        {% else %}bg-gray-50 border-gray-100{% endif %} event-item"
+                                        data-event-id="{{ event.id }}">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <div class="flex items-center justify-between">
+                                                    <h4 class="font-medium text-gray-800">{{ event.title }}</h4>
+                                                    <span class="{% if event.is_upcoming %}bg-green-100 text-green-800
+                                                        {% elif event.is_ongoing %}bg-yellow-100 text-yellow-800
+                                                        {% else %}bg-gray-100 text-gray-800{% endif %} text-xs px-2 py-1 rounded">
+                                                        {% if event.start_datetime.date == today %}Today
+                                                        {% elif event.start_datetime.date == tomorrow %}Tomorrow
+                                                        {% elif event.start_datetime.date < today_plus_week %}This Week
+                                                        {% else %}{{ event.start_datetime|date:"M d" }}{% endif %}
+                                                    </span>
+                                                </div>
+                                                <p class="text-sm text-gray-600 mt-1">
+                                                    <i class="fas fa-clock mr-1 text-gray-400"></i>
+                                                    {{ event.start_datetime|date:"F d, Y | g:i A" }}
+                                                </p>
+                                                <p class="text-xs text-gray-500 mt-1">
+                                                    <i class="fas fa-map-marker-alt mr-1"></i>{{ event.location }}
+                                                </p>
+                                                <div class="mt-2 flex items-center">
+                                                    <span class="px-2 py-1 text-xs rounded-full {{ event.get_priority_color }}">
+                                                        {{ event.get_priority_display }}
+                                                    </span>
+                                                    <span class="ml-2 px-2 py-1 text-xs rounded-full {{ event.get_color_class }}">
+                                                        {{ event.get_event_type_display }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                {% else %}
+                                    <li class="text-center py-8">
+                                        <i class="fas fa-calendar-times text-gray-300 text-4xl mb-3"></i>
+                                        <p class="text-gray-500">No upcoming events scheduled.</p>
+                                        <p class="text-gray-400 text-sm mt-1">Click "View Full Calendar" to create events.</p>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        
+                        <!-- View Calendar Link -->
+                        <div class="mt-4 space-y-2">
+                            <a href="{% url 'view_full_calendar' %}" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg flex items-center justify-center transition-colors">
+                                <i class="fas fa-eye mr-2"></i>
+                                View Full Calendar And Create Events
+                            </a>
+                            
+                            {% if user.profile.is_admin or user.profile.is_hr_personnel %}
+                            <button onclick="refreshEvents()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg flex items-center justify-center transition-colors">
+                                <i class="fas fa-sync-alt mr-2"></i>
+                                Refresh Events
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- HR Documents Management Card (Right Side - Wider) -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover-doc transition-all duration-300 lg:col-span-2">
+                    <div class="p-6 border-b border-gray-100">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                                <i class="fas fa-folder-open text-yellow-500 mr-2"></i>
+                                HR Documents Management
+                            </h3>
+                            <span class="bg-yellow-500 text-white text-xs font-semibold px-3 py-1 rounded-full">Upload Enabled</span>
+                        </div>
+                        <p class="text-gray-600 mt-2 text-sm">Manage and organize HR documents for easy access and compliance.</p>
+                        
+                        <!-- Search Bar -->
+                        <div class="mt-4 relative">
+                            <input type="text" 
+                                   id="documentsSearch" 
+                                   placeholder="Search documents by title, department, or type..." 
+                                   class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 search-input">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <!-- Scrollable Documents List -->
+                        <div class="scrollable-content document-card-content">
+                            {% if hr_documents %}
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="text-xs text-gray-500 border-b">
+                                            <th class="text-left pb-2 pl-2">Document</th>
+                                            <th class="text-left pb-2">Department</th>
+                                            <th class="text-left pb-2">Type</th>
+                                            <th class="text-left pb-2">Uploaded</th>
+                                            <th class="text-left pb-2 pr-2">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="documents-list">
+                                        {% for document in hr_documents %}
+                                        <tr class="document-item border-b border-gray-100 hover:bg-gray-50">
+                                            <td class="py-3 pl-2">
+                                                <div class="flex items-start">
+                                                    <i class="{{ document.get_file_icon }} mt-1 mr-3"></i>
+                                                    <div>
+                                                        <h4 class="font-medium text-gray-800 text-sm">{{ document.title }}</h4>
+                                                        <p class="text-xs text-gray-400 truncate max-w-[200px]">By: {{ document.uploaded_by.get_full_name }} | {{ document.get_file_size }}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="py-3">
+                                                <span class="px-2 py-1 text-xs rounded-full 
+                                                    {% if document.department == 'HR' %}bg-yellow-100 text-yellow-800
+                                                    {% elif document.department == 'IT' %}bg-blue-100 text-blue-800
+                                                    {% elif document.department == 'Finance' %}bg-green-100 text-green-800
+                                                    {% elif document.department == 'Operations' %}bg-purple-100 text-purple-800
+                                                    {% elif document.department == 'Marketing' %}bg-pink-100 text-pink-800
+                                                    {% elif document.department == 'Sales' %}bg-red-100 text-red-800
+                                                    {% elif document.department == 'Legal' %}bg-indigo-100 text-indigo-800
+                                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                                    {{ document.department }}
+                                                </span>
+                                            </td>
+                                            <td class="py-3">
+                                                <span class="text-xs text-gray-600">{{ document.get_document_type_display }}</span>
+                                            </td>
+                                            <td class="py-3">
+                                                <span class="text-xs text-gray-500">{{ document.uploaded_at|date:"M d, Y" }}</span>
+                                            </td>
+                                            <td class="py-3 pr-2">
+                                                <div class="flex space-x-1">
+                                                    {% if document.file %}
+                                                    <a href="{{ document.file.url }}" target="_blank" class="text-blue-600 hover:text-blue-800 p-1 rounded view-document" title="View">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    {% endif %}
+                                                    <a href="{% url 'download_hr_document' document.id %}" class="text-green-600 hover:text-green-800 p-1 rounded download-document" title="Download">
+                                                        <i class="fas fa-download"></i>
+                                                    </a>
+                                                    <button onclick="confirmDelete({{ document.id }}, '{{ document.title|escapejs }}')" class="text-red-600 hover:text-red-800 p-1 rounded delete-document" title="Delete">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-8">
+                                <i class="fas fa-folder-open text-gray-300 text-4xl mb-3"></i>
+                                <p class="text-gray-500">No documents uploaded yet.</p>
+                                <p class="text-gray-400 text-sm mt-1">Click "Upload Documents" to add your first document.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Upload Document Button -->
+                        <div class="mt-6">
+                            <button id="uploadDocumentBtn" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white py-3 rounded-lg flex items-center justify-center transition-colors font-semibold">
+                                <i class="fas fa-upload mr-2"></i>
+                                Upload New Document
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Upload Policy Modal -->
+    <div id="policyUploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-file-contract text-blue-600 mr-2"></i>
+                    Upload New Policy
+                </h3>
+                <button id="closePolicyModal" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="policyUploadForm">
+                    <div class="form-group">
+                        <label class="form-label required">Department</label>
+                        <select id="policyDepartment" class="form-select" required>
+                            <option value="">Select Department</option>
+                            <option value="HR">Human Resources</option>
+                            <option value="IT">Information Technology</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Legal">Legal</option>
+                            <option value="All">All Departments</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Document Title</label>
+                        <input type="text" id="policyTitle" class="form-input" placeholder="Enter policy document title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Content / Body</label>
+                        <textarea id="policyContent" class="form-textarea" placeholder="Enter the main content or body of the policy" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Upload Document File</label>
+                        <div id="policyFileUpload" class="file-upload-area">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                            <p class="text-sm text-gray-600">Click to upload or drag and drop</p>
+                            <p class="text-xs text-gray-500 mt-1">PDF, DOC, DOCX, TXT, XLSX, XLS (Max 10MB)</p>
+                            <input type="file" id="policyFile" class="hidden" accept=".pdf,.doc,.docx,.txt,.xlsx,.xls" required>
+                            <div id="policyFileName" class="file-name"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+                        <button type="button" id="cancelPolicyUpload" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800">
+                            <i class="fas fa-upload mr-2"></i>Upload Document
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Document Modal -->
+    <div id="documentUploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-folder-open text-yellow-500 mr-2"></i>
+                    Upload HR Document
+                </h3>
+                <button id="closeDocumentModal" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="documentUploadForm" method="POST" action="{% url 'upload_hr_document' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label required">Department</label>
+                        <select name="department" id="documentDepartment" class="form-select" required>
+                            <option value="">Select Department</option>
+                            <option value="HR">Human Resources</option>
+                            <option value="IT">Information Technology</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Legal">Legal</option>
+                            <option value="All">All Departments</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Document Type</label>
+                        <select name="document_type" id="documentType" class="form-select" required>
+                            <option value="">Select Type</option>
+                            <option value="policy">Policy</option>
+                            <option value="procedure">Procedure</option>
+                            <option value="form">Form</option>
+                            <option value="report">Report</option>
+                            <option value="sop">Standard Operating Procedure</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Document Title</label>
+                        <input type="text" name="title" id="documentTitle" class="form-input" placeholder="Enter document title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" id="documentDescription" class="form-textarea" placeholder="Enter document description (optional)"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Upload Document File</label>
+                        <div id="documentFileUpload" class="file-upload-area">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                            <p class="text-sm text-gray-600">Click to upload or drag and drop</p>
+                            <p class="text-xs text-gray-500 mt-1">PDF, DOC, DOCX, TXT, XLSX, XLS, JPG, PNG, ZIP (Max 20MB)</p>
+                            <input type="file" name="file" id="documentFile" class="hidden" accept=".pdf,.doc,.docx,.txt,.xlsx,.xls,.jpg,.png,.zip" required>
+                            <div id="documentFileName" class="file-name"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+                        <button type="button" id="cancelDocumentUpload" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600">
+                            <i class="fas fa-upload mr-2"></i>Upload Document
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteConfirmationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-2"></i>
+                    Confirm Delete
+                </h3>
+                <button id="closeDeleteModal" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteMessage" class="text-gray-700 mb-6"></p>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" id="cancelDelete" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="button" id="confirmDeleteBtn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                        Delete Document
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Modal elements
+            const policyUploadModal = document.getElementById('policyUploadModal');
+            const documentUploadModal = document.getElementById('documentUploadModal');
+            const deleteConfirmationModal = document.getElementById('deleteConfirmationModal');
+            const uploadPolicyBtn = document.getElementById('uploadPolicyBtn');
+            const uploadDocumentBtn = document.getElementById('uploadDocumentBtn');
+            
+            let documentToDelete = null;
+            
+            // Open Policy Upload Modal
+            if (uploadPolicyBtn) {
+                uploadPolicyBtn.addEventListener('click', function() {
+                    policyUploadModal.style.display = 'flex';
+                });
+            }
+            
+            // Open Document Upload Modal
+            if (uploadDocumentBtn) {
+                uploadDocumentBtn.addEventListener('click', function() {
+                    documentUploadModal.style.display = 'flex';
+                });
+            }
+            
+            // Close Policy Modal
+            document.getElementById('closePolicyModal').addEventListener('click', closePolicyModal);
+            document.getElementById('cancelPolicyUpload').addEventListener('click', closePolicyModal);
+            
+            // Close Document Modal
+            document.getElementById('closeDocumentModal').addEventListener('click', closeDocumentModal);
+            document.getElementById('cancelDocumentUpload').addEventListener('click', closeDocumentModal);
+            
+            // Close Delete Modal
+            document.getElementById('closeDeleteModal').addEventListener('click', closeDeleteModal);
+            document.getElementById('cancelDelete').addEventListener('click', closeDeleteModal);
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === policyUploadModal) {
+                    closePolicyModal();
+                }
+                if (event.target === documentUploadModal) {
+                    closeDocumentModal();
+                }
+                if (event.target === deleteConfirmationModal) {
+                    closeDeleteModal();
+                }
+            });
+            
+            // File upload functionality
+            setupFileUpload('policyFileUpload', 'policyFile', 'policyFileName');
+            setupFileUpload('documentFileUpload', 'documentFile', 'documentFileName');
+            
+            function setupFileUpload(uploadAreaId, fileInputId, fileNameId) {
+                const uploadArea = document.getElementById(uploadAreaId);
+                const fileInput = document.getElementById(fileInputId);
+                const fileName = document.getElementById(fileNameId);
+                
+                // Click to upload
+                uploadArea.addEventListener('click', function(e) {
+                    if (e.target !== fileInput) {
+                        fileInput.click();
+                    }
+                });
+                
+                // Drag and drop
+                uploadArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragover');
+                });
+                
+                uploadArea.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                });
+                
+                uploadArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                    
+                    if (e.dataTransfer.files.length) {
+                        fileInput.files = e.dataTransfer.files;
+                        handleFileSelection(fileInput, fileName);
+                    }
+                });
+                
+                // File selection
+                fileInput.addEventListener('change', function() {
+                    handleFileSelection(fileInput, fileName);
+                });
+            }
+            
+            function handleFileSelection(fileInput, fileNameElement) {
+                if (fileInput.files && fileInput.files[0]) {
+                    const file = fileInput.files[0];
+                    const fileSize = (file.size / 1024 / 1024).toFixed(2);
+                    
+                    // Check file size based on input type
+                    const maxSize = fileInput.id === 'policyFile' ? 10 : 20;
+                    if (file.size > maxSize * 1024 * 1024) {
+                        alert(`File size exceeds ${maxSize}MB limit. Please choose a smaller file.`);
+                        fileInput.value = '';
+                        fileNameElement.textContent = '';
+                        return;
+                    }
+                    
+                    fileNameElement.textContent = `${file.name} (${fileSize} MB)`;
+                    fileNameElement.style.color = '#059669';
+                }
+            }
+            
+            // Handle Policy Form Submission (for demo purposes)
+            document.getElementById('policyUploadForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const department = document.getElementById('policyDepartment').value;
+                const title = document.getElementById('policyTitle').value;
+                const content = document.getElementById('policyContent').value;
+                const file = document.getElementById('policyFile').files[0];
+                
+                if (!file) {
+                    alert('Please select a file to upload.');
+                    return;
+                }
+                
+                // Simulate upload process
+                const uploadBtn = this.querySelector('button[type="submit"]');
+                const originalText = uploadBtn.innerHTML;
+                uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Uploading...';
+                uploadBtn.disabled = true;
+                
+                setTimeout(() => {
+                    // Success simulation
+                    alert(`Policy document "${title}" has been uploaded successfully!\n\nDepartment: ${department}`);
+                    
+                    // Get file extension for icon
+                    const fileExt = file.name.split('.').pop().toLowerCase();
+                    const iconClass = getFileIconClass(fileExt);
+                    
+                    // Add new item to the policy list
+                    const policyList = document.querySelector('.policy-list');
+                    const newItem = document.createElement('li');
+                    newItem.className = 'flex justify-between items-center py-2 border-b border-gray-100 policy-item';
+                    newItem.innerHTML = `
+                        <div class="flex items-start">
+                            <i class="${iconClass} mt-1 mr-3"></i>
+                            <div>
+                                <h4 class="font-medium text-gray-800">${title}</h4>
+                                <p class="text-xs text-gray-500">Department: ${department} | Uploaded: ${new Date().toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="text-blue-600 hover:text-blue-800 p-1 rounded edit-policy" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-800 p-1 rounded delete-policy" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    policyList.prepend(newItem);
+                    
+                    // Add event listeners to new buttons
+                    newItem.querySelector('.edit-policy').addEventListener('click', handleEditPolicy);
+                    newItem.querySelector('.delete-policy').addEventListener('click', handleDeletePolicy);
+                    
+                    // Reset form and close modal
+                    this.reset();
+                    document.getElementById('policyFileName').textContent = '';
+                    closePolicyModal();
+                    
+                    // Reset button
+                    uploadBtn.innerHTML = originalText;
+                    uploadBtn.disabled = false;
+                }, 1500);
+            });
+            
+            // Handle Document Form Submission
+            document.getElementById('documentUploadForm').addEventListener('submit', function(e) {
+                // Validate file size on server side too
+                const fileInput = document.getElementById('documentFile');
+                if (fileInput.files && fileInput.files[0]) {
+                    const fileSize = fileInput.files[0].size;
+                    const maxSize = 20 * 1024 * 1024; // 20MB
+                    
+                    if (fileSize > maxSize) {
+                        e.preventDefault();
+                        alert('File size exceeds 20MB limit. Please choose a smaller file.');
+                        return;
+                    }
+                }
+                
+                // Show loading state
+                const uploadBtn = this.querySelector('button[type="submit"]');
+                const originalText = uploadBtn.innerHTML;
+                uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Uploading...';
+                uploadBtn.disabled = true;
+                
+                // Form will submit normally to Django view
+            });
+            
+            // Delete confirmation
+            window.confirmDelete = function(documentId, documentTitle) {
+                documentToDelete = documentId;
+                const deleteMessage = document.getElementById('deleteMessage');
+                deleteMessage.textContent = `Are you sure you want to delete "${documentTitle}"? This action cannot be undone.`;
+                deleteConfirmationModal.style.display = 'flex';
+            };
+            
+            document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+                if (documentToDelete) {
+                    window.location.href = `/delete-hr-document/${documentToDelete}/`;
+                }
+            });
+            
+            // Helper functions
+            function closePolicyModal() {
+                policyUploadModal.style.display = 'none';
+                document.getElementById('policyUploadForm').reset();
+                document.getElementById('policyFileName').textContent = '';
+            }
+            
+            function closeDocumentModal() {
+                documentUploadModal.style.display = 'none';
+                document.getElementById('documentUploadForm').reset();
+                document.getElementById('documentFileName').textContent = '';
+            }
+            
+            function closeDeleteModal() {
+                deleteConfirmationModal.style.display = 'none';
+                documentToDelete = null;
+            }
+            
+            function getFileIconClass(extension) {
+                switch(extension) {
+                    case 'pdf': return 'fas fa-file-pdf text-red-500';
+                    case 'doc':
+                    case 'docx': return 'fas fa-file-word text-blue-500';
+                    case 'xls':
+                    case 'xlsx': return 'fas fa-file-excel text-green-500';
+                    case 'jpg':
+                    case 'jpeg':
+                    case 'png': return 'fas fa-file-image text-purple-500';
+                    case 'zip': return 'fas fa-file-archive text-yellow-500';
+                    default: return 'fas fa-file-alt text-gray-500';
+                }
+            }
+            
+            // Search functionality
+            const documentsSearch = document.getElementById('documentsSearch');
+            if (documentsSearch) {
+                documentsSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const documentItems = document.querySelectorAll('.document-item');
+                    
+                    documentItems.forEach(item => {
+                        const text = item.textContent.toLowerCase();
+                        item.style.display = text.includes(searchTerm) ? 'table-row' : 'none';
+                    });
+                });
+            }
+            
+            const eventsSearch = document.getElementById('eventsSearch');
+            if (eventsSearch) {
+                eventsSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const eventItems = document.querySelectorAll('.event-item');
+                    let visibleCount = 0;
+                    
+                    eventItems.forEach(item => {
+                        const text = item.textContent.toLowerCase();
+                        const isVisible = text.includes(searchTerm);
+                        item.style.display = isVisible ? 'block' : 'none';
+                        if (isVisible) visibleCount++;
+                    });
+                    
+                    // Show/hide empty state message
+                    const eventsList = document.querySelector('.events-list');
+                    const emptyState = eventsList.querySelector('.text-center');
+                    
+                    if (searchTerm && visibleCount === 0) {
+                        if (!emptyState || !emptyState.classList.contains('no-results')) {
+                            const noResultsMsg = document.createElement('li');
+                            noResultsMsg.className = 'text-center py-8 no-results';
+                            noResultsMsg.innerHTML = `
+                                <i class="fas fa-search text-gray-300 text-4xl mb-3"></i>
+                                <p class="text-gray-500">No events found matching "${searchTerm}"</p>
+                                <p class="text-gray-400 text-sm mt-1">Try a different search term</p>
+                            `;
+                            eventsList.appendChild(noResultsMsg);
+                        }
+                    } else if (emptyState && emptyState.classList.contains('no-results')) {
+                        emptyState.remove();
+                    }
+                });
+            }
+            
+            // Quick filter functionality
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    const documentItems = document.querySelectorAll('.document-item');
+                    
+                    documentItems.forEach(item => {
+                        if (filter === 'all') {
+                            item.style.display = 'table-row';
+                        } else {
+                            const department = item.querySelector('td:nth-child(2) span').textContent.trim();
+                            item.style.display = department === filter ? 'table-row' : 'none';
+                        }
+                    });
+                    
+                    // Update active filter button
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.classList.remove('bg-yellow-500', 'text-white');
+                        btn.classList.add('bg-gray-100', 'text-gray-700');
+                    });
+                    
+                    if (filter === 'all') {
+                        this.classList.remove('bg-gray-100', 'text-gray-700');
+                        this.classList.add('bg-gray-200', 'text-gray-800');
+                    } else {
+                        this.classList.remove('bg-gray-100', 'text-gray-700');
+                        this.classList.add('bg-yellow-500', 'text-white');
+                    }
+                });
+            });
+            
+            // Handle event card clicks
+            document.querySelectorAll('.event-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    const eventName = this.querySelector('h4').textContent;
+                    const eventTime = this.querySelector('.text-sm').textContent;
+                    const eventLocation = this.querySelector('.text-xs').textContent;
+                    const attendees = this.querySelector('.text-xs.text-gray-500.ml-2').textContent;
+                    
+                    alert(`Event Details:\n\n${eventName}\n${eventTime}\n${eventLocation}\n${attendees}`);
+                });
+            });
+            
+            // Initialize all items as visible
+            document.querySelectorAll('.policy-item, .document-item, .event-item').forEach(item => {
+                item.style.display = '';
+            });
+        });
+
+        // Delete event function
+        function deleteEvent(eventId, eventTitle) {
+            if (confirm(`Are you sure you want to delete the event "${eventTitle}"? This action cannot be undone.`)) {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                
+                fetch(`/hr-personnel/delete-event/${eventId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Remove the event card from DOM
+                        const eventCard = document.querySelector(`[data-event-id="${eventId}"]`);
+                        if (eventCard) {
+                            eventCard.style.opacity = '0.5';
+                            setTimeout(() => {
+                                eventCard.remove();
+                                
+                                // Show success message
+                                showAlert(data.message, 'success');
+                                
+                                // If no events left, show empty state
+                                const eventsList = document.querySelector('.events-list');
+                                if (eventsList.children.length === 0) {
+                                    eventsList.innerHTML = `
+                                        <li class="text-center py-8">
+                                            <i class="fas fa-calendar-times text-gray-300 text-4xl mb-3"></i>
+                                            <p class="text-gray-500">No upcoming events scheduled.</p>
+                                            <p class="text-gray-400 text-sm mt-1">Click "View Full Calendar" to create events.</p>
+                                        </li>
+                                    `;
+                                }
+                            }, 300);
+                        }
+                    } else {
+                        showAlert(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('An error occurred while deleting the event.', 'error');
+                });
+            }
+        }
+
+        // Refresh events function
+        function refreshEvents() {
+            const refreshBtn = event.target.closest('button');
+            const originalText = refreshBtn.innerHTML;
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Refreshing...';
+            refreshBtn.disabled = true;
+            
+            // Simulate refresh (in a real app, you might want to reload the page or fetch via AJAX)
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+        }
+
+        // Helper function to show alerts
+        function showAlert(message, type = 'info') {
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.custom-alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `custom-alert alert alert-${type} fixed top-4 right-4 z-50 max-w-sm`;
+            alertDiv.innerHTML = `
+                <i class="fas 
+                    ${type === 'success' ? 'fa-check-circle' : 
+                      type === 'error' ? 'fa-times-circle' : 
+                      type === 'warning' ? 'fa-exclamation-triangle' : 
+                      'fa-info-circle'} mr-2">
+                </i>
+                ${message}
+            `;
+            
+            // Add to body
+            document.body.appendChild(alertDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                alertDiv.style.opacity = '0';
+                alertDiv.style.transform = 'translateX(100%)';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
+        }
+
+        // Handle event card clicks (view details)
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.event-item').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    // Don't trigger if clicking delete button
+                    if (e.target.closest('.delete-event')) return;
+                    
+                    const eventId = this.getAttribute('data-event-id');
+                    if (eventId) {
+                        // In a real app, you might want to fetch event details via AJAX
+                        // For now, we'll show an alert with basic info
+                        const eventTitle = this.querySelector('h4').textContent;
+                        const eventTime = this.querySelector('.text-sm').textContent;
+                        const eventLocation = this.querySelector('.text-xs').textContent;
+                        const attendees = this.querySelector('.text-xs.text-gray-500.ml-2').textContent;
+                        
+                        showAlert(`Event Details:<br><strong>${eventTitle}</strong><br>${eventTime}<br>${eventLocation}<br>${attendees}`, 'info');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{% if hr_documents %}
+<div class="overflow-x-auto">
+    <table class="w-full">
+        <thead>
+            <tr class="text-xs text-gray-500 border-b">
+                <th class="text-left pb-2 pl-2">Document</th>
+                <th class="text-left pb-2">Department</th>
+                <th class="text-left pb-2">Type</th>
+                <th class="text-left pb-2">Uploaded</th>
+                <th class="text-left pb-2 pr-2">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="documentsTableBody">
+            {% for document in hr_documents %}
+            <tr class="document-item border-b border-gray-100 hover:bg-gray-50" data-department="{{ document.department }}">
+                <td class="py-3 pl-2">
+                    <div class="flex items-start">
+                        <i class="{{ document.get_file_icon }} mt-1 mr-3"></i>
+                        <div>
+                            <h4 class="font-medium text-gray-800 text-sm">{{ document.title }}</h4>
+                            <p class="text-xs text-gray-400 truncate max-w-[200px]">
+                                By: {{ document.uploaded_by.get_full_name|default:document.uploaded_by.username }} | 
+                                {{ document.get_file_size }}
+                            </p>
+                        </div>
+                    </div>
+                </td>
+                <td class="py-3">
+                    <span class="px-2 py-1 text-xs rounded-full 
+                        {% if document.department == 'HR' %}bg-yellow-100 text-yellow-800
+                        {% elif document.department == 'IT' %}bg-blue-100 text-blue-800
+                        {% elif document.department == 'Finance' %}bg-green-100 text-green-800
+                        {% elif document.department == 'Operations' %}bg-purple-100 text-purple-800
+                        {% elif document.department == 'Marketing' %}bg-pink-100 text-pink-800
+                        {% elif document.department == 'Sales' %}bg-red-100 text-red-800
+                        {% elif document.department == 'Legal' %}bg-indigo-100 text-indigo-800
+                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ document.department }}
+                    </span>
+                </td>
+                <td class="py-3">
+                    <span class="text-xs text-gray-600">{{ document.get_document_type_display }}</span>
+                </td>
+                <td class="py-3">
+                    <span class="text-xs text-gray-500">{{ document.uploaded_at|date:"M d, Y" }}</span>
+                </td>
+                <td class="py-3 pr-2">
+                    <div class="flex space-x-1">
+                        {% if document.file %}
+                        <a href="{{ document.file.url }}" target="_blank" class="text-blue-600 hover:text-blue-800 p-1 rounded view-document" title="View">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'download_hr_document' document.id %}" class="text-green-600 hover:text-green-800 p-1 rounded download-document" title="Download">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        <button onclick="confirmDelete({{ document.id }}, '{{ document.title|escapejs }}')" class="text-red-600 hover:text-red-800 p-1 rounded delete-document" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-8" id="emptyState">
+    <i class="fas fa-folder-open text-gray-300 text-4xl mb-3"></i>
+    <p class="text-gray-500">No documents uploaded yet.</p>
+    <p class="text-gray-400 text-sm mt-1">Click "Upload Documents" to add your first document.</p>
+</div>
+{% endif %}

@@ -1,0 +1,463 @@
+<!-- HEADER SECTION -->
+<header class="bg-white/90 backdrop-blur-lg shadow-xl sticky top-0 z-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
+        <!-- Logo with animation -->
+        <div class="flex items-center group">
+            <div class="relative">
+                <img src="/static/images/Screenshot_2025-11-13_113425-removebg-preview.png" alt="NSK Logo" 
+                     class="w-44 h-15 mr-3 transition-all duration-500 group-hover:scale-105 group-hover:rotate-2">
+                <div class="absolute -inset-1 bg-gradient-to-r from-primary-red to-accent-orange opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-500"></div>
+            </div>
+        </div>
+
+        <!-- Icon Navigation -->
+<!-- Icon Navigation -->
+<nav class="flex-grow flex justify-center h-full">
+    <div class="hidden lg:flex space-x-8 items-center">
+        <!-- Home -->
+        <a href="{% url 'dashboard_end_user' %}" 
+           class="text-gradient-start-Icon hover:text-primary-red transition-all flex flex-col items-center group 
+           {% if request.resolver_match.url_name == 'dashboard_end_user' %}nav-active{% endif %} relative">
+            <i class="fa-solid fa-house text-xl lg:text-2xl mb-1 group-hover:scale-100 transition-transform"></i>   
+            <span class="text-sm mt-1 font-medium">Home</span>
+        </a>
+        
+<!-- Announcements with Count Badge -->
+<a href="{% url 'announcement_page' %}" 
+   class="text-gradient-start-Icon hover:text-primary-red transition-all flex flex-col items-center group 
+   {% if request.resolver_match.url_name == 'announcement_page' %}nav-active{% endif %} relative">
+    <i class="fa-solid fa-bell text-xl lg:text-2xl mb-1 group-hover:scale-100 transition-transform"></i> 
+    <span class="text-sm mt-1 font-medium">Alerts</span>
+    <!-- Unread Announcements Count Badge -->
+    {% if unread_announcements_count and unread_announcements_count > 0 %}
+    <span class="absolute -top-1 right-3 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold shadow-lg animate-pulse">
+        {{ unread_announcements_count }}
+    </span>
+    {% endif %}
+</a>
+
+<!-- News with Count Badge -->
+<a href="{% url 'news_page' %}" 
+   class="text-gradient-start-Icon hover:text-primary-red transition-all flex flex-col items-center group 
+   {% if request.resolver_match.url_name == 'news_page' %}nav-active{% endif %} relative">
+    <i class="fa-solid fa-newspaper text-xl lg:text-2xl mb-1 group-hover:scale-100 transition-transform"></i>    
+    <span class="text-sm mt-1 font-medium">News</span>
+    <!-- Unread News Count Badge -->
+    {% if unread_news_count and unread_news_count > 0 %}
+    <span class="absolute -top-1 right-3 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold shadow-lg animate-pulse">
+        {{ unread_news_count }}
+    </span>
+    {% endif %}
+</a>
+        
+        <!-- People Directory -->
+        <a href="{% url 'people_directory' %}" class="text-gradient-start-Icon hover:text-primary-red transition-all flex flex-col items-center group 
+        {% if request.resolver_match.url_name == 'people_directory' %}text-primary-red nav-active{% else %}text-gradient-start-Icon{% endif %} relative">
+            <i class="fa-solid fa-people-group text-xl lg:text-2xl mb-1 group-hover:scale-100 transition-transform"></i>    
+            <span class="text-sm mt-1 font-medium">People</span>
+        </a>
+        
+        <!-- Calendar -->
+        <a href="{% url 'calendar_view' %}" class="text-gradient-start-Icon hover:text-primary-red transition-all flex flex-col items-center group 
+        {% if request.resolver_match.url_name == 'calendar_view' %}nav-active{% endif %} relative">
+            <i class="fa-solid fa-calendar text-xl lg:text-2xl mb-1 group-hover:scale-100 transition-transform"></i>
+            <span class="text-sm mt-1 font-medium">Calendar</span>
+        </a>
+        
+        <!-- Document Library -->
+        <a href="{% url 'document_list' %}" class="text-gradient-start-Icon hover:text-primary-red transition-all flex flex-col items-center group 
+        {% if request.resolver_match.url_name == 'document_list' %}text-primary-red nav-active{% else %}text-gradient-start-Icon{% endif %} relative">
+            <i class="fa-solid fa-folder-open text-xl lg:text-2xl mb-1 group-hover:scale-100 transition-transform"></i>    
+            <span class="text-sm mt-1 font-medium">Document</span>
+        </a>
+    </div>
+</nav>
+
+        <!-- Profile Icon with enhanced design -->
+        <div class="relative group">
+            <button id="profileBtn" class="flex items-center space-x-3 p-2 rounded-2xl hover:bg-gradient-to-br from-white to-gray-50 transition-all duration-300">
+                <div class="relative">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary-red to-accent-orange p-0.5">
+                        <div class="w-full h-full rounded-full bg-white flex items-center justify-center">
+                            <i class="fa-solid fa-user text-primary-red text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full border-2 border-white flex items-center justify-center">
+                        <i class="fas fa-check text-white text-xs"></i>
+                    </div>
+                </div>
+                <div class="text-left hidden lg:block">
+                    <p class="text-sm font-semibold text-gray-800">{{ user.get_full_name|default:"Welcome" }}</p>
+                    <p class="text-xs text-gray-500">Online</p>
+                </div>
+            </button>
+            
+            <!-- Profile dropdown -->
+            <div class="absolute right-0 top-full mt-2 w-64 bg-white rounded-xl border-red-500 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 border border-gray-100">
+                <div class="p-4">
+                    <div class="flex items-center mb-4 ">
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800">{{ user.get_full_name }}</h4>
+                            <p class="text-sm text-gray-500">{{ user.email }}</p>
+                            <p class="text-sm text-gray-500">User Type: {{ user.profile.get_user_role_display }}</p>
+                            {% if user.profile.department %}
+                            <p class="text-sm text-gray-500">Department: {{ user.profile.department }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="modal-actions space-y-3 ">
+                        <button class="w-full bg-primary-red text-white py-2 px-4 rounded-lg hover:bg-red-600 transition-all">
+                            Edit Profile
+                        </button>
+                        <button class="w-full bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-all">
+                            Change Password
+                        </button>
+                        <a href="{% url 'logout' %}" class="block w-full bg-gradient-start border border-gradient-start-300 text-white py-2 px-4 rounded-lg hover:bg-gradient-starts transition-all text-center">
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- Mobile Nav bar -->
+<nav class="lg:hidden bg-white border-t border-gray-200 py-2">
+    <div class="flex justify-around items-center px-4">
+        <!-- Home -->
+        <a href="{% url 'dashboard_end_user' %}" 
+           class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-100 transition-all {% if request.resolver_match.url_name == 'dashboard_end_user' or request.path == '/' %}text-primary-red nav-active{% else %}text-gradient-start-Icon{% endif %} relative">
+            <i class="fas fa-home fa-lg"></i>
+            <span class="text-xs mt-1"></span>
+            <span class="text-xs mt-1">Home</span>
+        </a>
+        
+        <!-- Announcements -->
+        <a href="{% url 'announcement_page' %}" 
+           class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-100 transition-all {% if request.resolver_match.url_name == 'announcement_page' %}text-primary-red nav-active{% else %}text-gradient-start-Icon{% endif %} relative">
+            <i class="fas fa-bell fa-lg"></i>
+            <span class="text-xs mt-1"></span>
+            <span class="text-xs mt-1">Alerts</span>
+            {% if unread_announcements_count and unread_announcements_count > 0 %}
+            <span class="mobile-unread-badge {% if unread_announcements_count > 9 %}double-digit{% endif %}">
+                {{ unread_announcements_count }}
+            </span>
+            {% endif %}
+        </a>
+        
+        <!-- News -->
+        <a href="{% url 'news_page' %}" 
+           class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-100 transition-all {% if request.resolver_match.url_name == 'news_page' %}text-primary-red nav-active{% else %}text-gradient-start-Icon{% endif %} relative">
+            <i class="fas fa-newspaper fa-lg"></i>
+            <span class="text-xs mt-1"></span>
+            <span class="text-xs mt-1">News</span>
+            {% if unread_news_count and unread_news_count > 0 %}
+            <span class="mobile-unread-badge {% if unread_news_count > 9 %}double-digit{% endif %}">
+                {{ unread_news_count }}
+            </span>
+            {% endif %}
+        </a>
+        
+        <!-- People -->
+        <a href="{% url 'people_directory' %}" 
+           class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-100 transition-all {% if request.resolver_match.url_name == 'people_directory' %}text-primary-red nav-active{% else %}text-gradient-start-Icon{% endif %} relative">
+            <i class="fas fa-users fa-lg"></i>
+            <span class="text-xs mt-1"></span>
+            <span class="text-xs mt-1">People</span>
+        </a>
+       
+        <!-- Calendar -->
+        <a href="{% url 'calendar_view' %}" 
+           class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-100 transition-all {% if request.resolver_match.url_name == 'calendar_view' %}text-primary-red nav-active{% else %}text-gradient-start-Icon{% endif %} relative">
+            <i class="fas fa-calendar fa-lg"></i>
+            <span class="text-xs mt-1"></span>
+            <span class="text-xs mt-1">Calendar</span>
+        </a>
+        
+        <!-- Docs -->
+        <a href="{% url 'document_list' %}" 
+           class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-100 transition-all {% if request.resolver_match.url_name == 'document_list' %}text-primary-red nav-active{% else %}text-gradient-start-Icon{% endif %} relative">
+            <i class="fas fa-folder fa-lg"></i>
+            <span class="text-xs mt-1"></span>
+            <span class="text-xs mt-1">Docs</span>
+        </a>
+    </div>
+</nav>
+</header>
+
+
+
+<!-- RELEVANT CSS (Extracted from the style section) -->
+<style>
+    :root {
+        --primary-red: #d84545;
+        --primary-blue: #5d678d;
+        --accent-orange: #ff7e5f;
+        --accent-teal: #2dd4bf;
+        --gradient-start: #667eea;
+        --gradient-end: #764ba2;
+    }
+    
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #f0f2f5 100%);
+        min-height: 100vh;
+    }
+    
+    /* Glass morphism effect */
+    .glass {
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    }
+    
+    .glass-dark {
+        background: rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    /* Gradient backgrounds */
+    .gradient-red {
+        background: linear-gradient(135deg, var(--primary-red) 0%, #ff6b6b 100%);
+    }
+    
+    .gradient-blue {
+        background: linear-gradient(135deg, var(--primary-blue) 0%, #667eea 100%);
+    }
+    
+    .gradient-purple {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .gradient-teal {
+        background: linear-gradient(135deg, #0ea5e9 0%, var(--accent-teal) 100%);
+    }
+    
+    /* Custom animations */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(216, 69, 69, 0.3); }
+        50% { box-shadow: 0 0 40px rgba(216, 69, 69, 0.6); }
+    }
+    
+    @keyframes shimmer {
+        0% { background-position: -1000px 0; }
+        100% { background-position: 1000px 0; }
+    }
+    
+    .float-animation {
+        animation: float 6s ease-in-out infinite;
+    }
+    
+    .pulse-glow {
+        animation: pulse-glow 3s ease-in-out infinite;
+    }
+    
+    .hover-3d {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .hover-3d:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .shimmer-effect {
+        background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.1) 50%, transparent 75%);
+        background-size: 1000px 100%;
+        animation: shimmer 2s infinite;
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: var(--primary-red);
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: #c03939;
+    }
+    
+    /* Gradient text */
+    .gradient-text {
+        background: linear-gradient(135deg, var(--primary-red) 0%, var(--accent-orange) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    /* Add to your existing CSS */
+/* Count Badge Styling for Desktop */
+.unread-badge {
+    position: absolute;
+    top: -5px;
+    right: 5px;
+    min-width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #d84545 0%, #ff6b6b 100%);
+    color: white;
+    border-radius: 50%;
+    border: 2px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+    z-index: 10;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    animation: badge-pulse 2s infinite;
+}
+
+/* For larger counts (2 digits) */
+.unread-badge.double-digit {
+    min-width: 24px;
+    height: 24px;
+    font-size: 10px;
+    right: 0;
+}
+
+/* Mobile badge styling */
+.mobile-unread-badge {
+    position: absolute;
+    top: 2px;
+    right: 10px;
+    min-width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, #d84545 0%, #ff6b6b 100%);
+    color: white;
+    border-radius: 50%;
+    border: 2px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+    z-index: 10;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    animation: badge-pulse 2s infinite;
+}
+
+.mobile-unread-badge.double-digit {
+    min-width: 20px;
+    height: 20px;
+    font-size: 9px;
+    right: 8px;
+}
+
+/* Badge animation */
+@keyframes badge-pulse {
+    0%, 100% { 
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(216, 69, 69, 0.4);
+    }
+    50% { 
+        transform: scale(1.1);
+        box-shadow: 0 0 0 3px rgba(216, 69, 69, 0);
+    }
+}
+
+/* Active navigation item styling */
+.nav-active {
+    color: var(--primary-red) !important;
+}
+
+.nav-active i {
+    color: var(--primary-red) !important;
+}
+</style>
+
+<!-- RELEVANT JAVASCRIPT (Extracted from the script section) -->
+<script>
+    // Add click animations to buttons and links
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add click animations
+        document.querySelectorAll('button, a').forEach(element => {
+            element.addEventListener('click', function(e) {
+                if (this.getAttribute('href') === '#' || this.tagName === 'BUTTON') {
+                    e.preventDefault();
+                    this.classList.add('animate__animated', 'animate__pulse');
+                    setTimeout(() => {
+                        this.classList.remove('animate__animated', 'animate__pulse');
+                    }, 300);
+                }
+            });
+        });
+        
+        // 3D hover effects for cards with hover-3d class
+        document.querySelectorAll('.hover-3d').forEach(card => {
+            card.addEventListener('mousemove', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateY = (x - centerX) / 25;
+                const rotateX = (centerY - y) / 25;
+                
+                this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+            });
+        });
+    });
+</script>
+
+<!-- REQUIRED EXTERNAL DEPENDENCIES -->
+<!-- Load Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Font Awesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Animate.css for animations -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+<!-- Inter Font -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap">
+
+<!-- Tailwind Configuration (if needed) -->
+<script> 
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#d84545',
+                    'primary-blue': '#5d678d',
+                    'accent-orange': '#ff7e5f',
+                    'accent-teal': '#2dd4bf',
+                    'gradient-start': '#667eea',
+                    'gradient-starts': '#2c50f0ff',
+                    'gradient-start-Icon': '#586391ff',
+                },
+                animation: {
+                    'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    'float': 'float 6s ease-in-out infinite',
+                    'spin-slow': 'spin 3s linear infinite',
+                },
+                backgroundImage: {
+                    'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                }
+            }
+        }
+    }
+</script>

@@ -1,0 +1,20 @@
+<nav class="bg-white shadow">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center py-4">
+            <div class="flex items-center space-x-8">
+                <a href="{% url 'dashboard_hr_personnel' %}" class="text-xl font-bold text-gray-800">HR Personnel Portal</a>
+                <div class="hidden md:flex space-x-4">
+                    <a href="{% url 'hr_personnel_documents' %}" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium">Documents</a>
+                    <a href="{% url 'hr_events' %}" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium">Events</a>
+                    <a href="{% url 'view_full_calendar' %}" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium">Calendar</a>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="text-gray-600 hidden md:block">Welcome, {{ user.get_full_name }}</span>
+                <a href="{% url 'logout' %}" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>

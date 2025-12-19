@@ -1,0 +1,933 @@
+<!-- templates/pages/Announcement/announcement_page.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcements - NSK IT Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        :root {
+            --primary-red: #d84545;
+            --primary-blue: #5d678d;
+            --accent-orange: #ff7e5f;
+            --accent-teal: #2dd4bf;
+            --business-pink: #ffc0cb;
+            --business-dark-pink: #b52059;
+            --footer-dark-blue: #2c3e50;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #f0f2f5 100%);
+            min-height: 100vh;
+        }
+        
+        /* Custom scrollbar for announcement lists */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Styles for the announcement item icon */
+        .announcement-icon {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #ff6b6b 100%);
+            color: white;
+        }
+
+        .news-icon {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #667eea 100%);
+            color: white;
+        }
+        
+        /* Footer from image */
+        .inspiration-footer {
+            background-color: var(--footer-dark-blue);
+            color: white;
+            font-size: 12px;
+            padding: 20px;
+        }
+        
+        /* Square bullet points */
+        .square-bullet li {
+            list-style: none;
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .square-bullet li::before {
+            content: '■';
+            color: var(--primary-red);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        /* Active announcement item */
+        .announcement-item.active {
+            background-color: #fee2e2;
+            border-left: 4px solid var(--primary-red);
+        }
+
+        /* Truncate text with ellipsis */
+        .truncate-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .truncate-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* Fix for image display */
+        .announcement-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        /* Mobile responsive adjustments */
+        @media (max-width: 1023px) {
+            #announcementList {
+                transition: transform 0.3s ease;
+            }
+            #announcementDetail {
+                transition: transform 0.3s ease;
+            }
+        }
+
+        /* Search loading indicator */
+        .search-loading {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Unread indicator animation */
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .unread-dot {
+            animation: pulse-red 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Unread announcement styling */
+        .announcement-item.unread {
+            position: relative;
+        }
+
+        .announcement-item.unread::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--primary-red);
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Active announcement with unread */
+        .announcement-item.active.unread {
+            background-color: #fee2e2;
+            border-left: 4px solid var(--primary-red);
+        }
+
+        /* Unread indicator variations */
+        .unread-indicator-small {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-red);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 2px white;
+        }
+
+        .unread-indicator-medium {
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary-red);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 2px white;
+        }
+
+        .unread-indicator-large {
+            width: 12px;
+            height: 12px;
+            background-color: var(--primary-red);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 2px white;
+        }
+
+        /* Badge style unread indicator */
+        .unread-badge {
+            background-color: var(--primary-red);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        /* Hover effect for unread items */
+        .announcement-item:hover .unread-dot {
+            animation: pulse-red 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        /* Header unread count */
+        .header-unread-count {
+            animation: pulse-red 1.5s ease-in-out infinite;
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-red': '#d84545',
+                        'primary-blue': '#5d678d',
+                        'accent-orange': '#ff7e5f',
+                        'accent-teal': '#2dd4bf',
+                        'gradient-start': '#667eea',
+                        'gradient-starts': '#2c50f0ff',
+                        'gradient-start-Icon': '#586391ff',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="min-h-screen flex flex-col">
+    <!-- HEADER / NAVIGATION BAR -->
+    {% include 'includes/navbar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto p-0 sm:p-4 lg:p-8 flex h-full min-h-[calc(100vh-200px)]">
+
+            <!-- LEFT PANEL: Announcement List -->
+            <div id="announcementList"
+                 class="w-full lg:w-1/3 xl:w-1/4 h-full bg-white border-r lg:rounded-l-xl shadow-lg flex flex-col overflow-hidden 
+                        transition-all duration-300 ease-in-out md:block" 
+                 style="max-height: 800px;">
+                
+                <!-- Search and Filter Bar -->
+                <div class="p-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+                    <div class="space-y-3">
+                        <div class="relative">
+                            <input type="text" 
+                                   id="searchInput"
+                                   name="search" 
+                                   value="{{ search_query }}"
+                                   placeholder="Search announcements..." 
+                                   class="w-full py-2 px-4 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-red"
+                                   onkeyup="searchAnnouncements()"
+                                   autocomplete="off">
+                            <i class="fa-solid fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <div id="searchLoading" class="search-loading hidden">
+                                <i class="fas fa-spinner fa-spin text-primary-red"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Active search indicator -->
+                        <div id="activeSearch" class="hidden">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600">
+                                    Showing results for: <span id="searchTerm" class="font-semibold"></span>
+                                </span>
+                                <button onclick="clearSearch()" class="text-primary-red hover:text-red-700 text-xs">
+                                    <i class="fas fa-times mr-1"></i>Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Announcement List Container -->
+<div id="announcementListContainer" class="flex-grow overflow-y-auto custom-scrollbar"
+     style="max-height: 440px; min-height: 300px;"
+     data-total-count="{{ total_announcements }}"
+     data-unread-count="{{ unread_count }}">
+    {% include 'pages/Announcement/partials/announcement_list.html' %}
+</div>
+
+                <!-- Stats Footer -->
+                <div class="inspiration-footer text-center p-4 flex-shrink-0">
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <div class="bg-white/10 p-2 rounded">
+                            <p class="text-xs">Total</p>
+                            <p class="font-bold" id="totalCount">{{ total_announcements }}</p>
+                        </div>
+                        <div class="bg-white/10 p-2 rounded">
+                            <p class="text-xs">Unread</p>
+                            <p class="font-bold" id="unreadCount">{{ unread_count }}</p>
+                        </div>
+                    </div>
+                    <p class="text-sm font-semibold mb-1">Stay Informed</p>
+                    <p class="text-xs mt-1 leading-relaxed">
+                        Keep up with the latest company updates and important announcements.
+                    </p>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Announcement Detail -->
+            <div id="announcementDetail"
+                 class="w-full lg:w-2/3 xl:w-3/4 h-450 bg-white p-6 lg:p-10 lg:rounded-r-xl shadow-lg overflow-y-auto custom-scrollbar 
+                        {% if selected_announcement %}block{% else %}hidden md:block{% endif %}">
+                
+                <button id="backButton" onclick="showList()" 
+                        class="lg:hidden p-2 mb-4 text-primary-red hover:bg-red-100 rounded-full transition-colors">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to List
+                </button>
+
+                <!-- Announcement Content -->
+                {% if selected_announcement %}
+                <div class="max-w-4xl mx-auto">
+                    <!-- Header -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                {% if selected_announcement.category %}
+                                <span class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-sm font-medium">
+                                    {{ selected_announcement.category.name }}
+                                </span>
+                                {% endif %}
+                                <span class="ml-2 px-3 py-1 {% if selected_announcement.is_read_by_current_user %}bg-green-100 text-green-600{% else %}bg-red-100 text-red-600{% endif %} rounded-full text-sm font-medium">
+                                    {% if selected_announcement.is_read_by_current_user %}
+                                    <i class="fas fa-check-circle mr-1"></i>Read
+                                    {% else %}
+                                    <i class="fas fa-circle mr-1"></i>Unread
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                <i class="fas fa-clock mr-1"></i>
+                                {{ selected_announcement.published_date|date:"F d, Y g:i A" }}
+                            </div>
+                        </div>
+                        
+                        <h1 class="text-3xl font-bold text-gray-800 mb-4">{{ selected_announcement.title }}</h1>
+                        
+                        <div class="flex items-center text-gray-600 mb-6">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-red to-accent-orange flex items-center justify-center mr-3">
+                                <span class="text-white font-bold">{{ selected_announcement.author.first_name|first|upper }}</span>
+                            </div>
+                            <div>
+                                <p class="font-medium">{{ selected_announcement.author.get_full_name|default:selected_announcement.author.username }}</p>
+                                <p class="text-sm text-gray-500">
+                                    <i class="fas fa-eye mr-1"></i>{{ selected_announcement.read_count }} views
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Images -->
+                    {% if selected_announcement.all_images %}
+                    <div class="mb-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {% for image in selected_announcement.all_images %}
+                            <div class="rounded-lg overflow-hidden border border-gray-200">
+                                <img src="{{ image.file.url }}" 
+                                     alt="{{ image.caption|default:selected_announcement.title }}" 
+                                     class="announcement-image w-full h-48 object-cover">
+                                     
+                                {% if image.caption %}
+                                <div class="p-3 bg-gray-50">
+                                    <p class="text-sm text-gray-600">{{ image.caption }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Content -->
+                    <div class="prose max-w-none mb-8">
+                        <div class="text-gray-700 leading-relaxed whitespace-pre-line">
+                            {{ selected_announcement.content|safe }}
+                        </div>
+                    </div>
+
+                    <!-- Attachments -->
+                    {% if selected_announcement.all_documents %}
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Attachments</h3>
+                        <div class="space-y-2">
+                            {% for document in selected_announcement.all_documents %}
+                            <a href="{{ document.file.url }}" 
+                               target="_blank"
+                               class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-file-pdf text-red-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-800">{{ document.file.name|slice:"15:"|default:"Document" }}</p>
+                                    <p class="text-sm text-gray-500">
+                                        {% if document.caption %}{{ document.caption }} • {% endif %}
+                                        {{ document.file.size|filesizeformat }}
+                                    </p>
+                                </div>
+                                <i class="fas fa-download text-gray-400"></i>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="border-t border-gray-200 pt-6 mt-8">
+                        <div class="flex flex-wrap gap-2 justify-between items-center">
+                            <div class="flex gap-2">
+                                <button onclick="markAsRead('{{ selected_announcement.id }}')" 
+                                        class="px-4 py-2 {% if selected_announcement.is_read_by_current_user %}bg-green-100 text-green-600{% else %}bg-primary-red text-white hover:bg-red-600{% endif %} rounded-lg transition-colors">
+                                    {% if selected_announcement.is_read_by_current_user %}
+                                    <i class="fas fa-check mr-2"></i>Marked as Read
+                                    {% else %}
+                                    <i class="fas fa-check mr-2"></i>Mark as Read
+                                    {% endif %}
+                                </button>
+                                <button onclick="markAllAsRead()" 
+                                        class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
+                                    <i class="fas fa-check-double mr-2"></i>Mark All as Read
+                                </button>
+                            </div>
+                            <button onclick="window.print()" 
+                                    class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                <i class="fas fa-print mr-2"></i>Print
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Default Content when no announcement selected -->
+                <div class="max-w-4xl mx-auto">
+                    <div class="text-center py-12">
+                        <div class="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-bell text-gray-400 text-3xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Welcome to Announcements</h2>
+                        <p class="text-gray-600 mb-6">Select an announcement from the list to view its details</p>
+                        
+                        <!-- Quick Stats -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-md mx-auto">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-500">Total</p>
+                                <p class="text-2xl font-bold text-gray-800">{{ total_announcements }}</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-500">Unread</p>
+                                <p class="text-2xl font-bold text-primary-red">{{ unread_count }}</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-500">Today</p>
+                                <p class="text-2xl font-bold text-gray-800">{{ today_announcements }}</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-500">Read</p>
+                                <p class="text-2xl font-bold text-green-600">{{ read_count }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+{% include 'includes/footer.html' %}
+
+    <script>
+        const listContainer = document.getElementById('announcementList');
+        const detailContainer = document.getElementById('announcementDetail');
+        const backButton = document.getElementById('backButton');
+        const isMobile = () => window.innerWidth < 1024;
+
+        // Search-related variables
+        let searchTimeout;
+        let lastSearchTerm = '';
+        let currentSearchTerm = '';
+
+        // Function to show the announcement list (Master view)
+        function showList() {
+            if (isMobile()) {
+                listContainer.classList.remove('hidden');
+                detailContainer.classList.add('hidden');
+                // Update URL to remove selected parameter
+                const url = new URL(window.location);
+                url.searchParams.delete('selected');
+                window.history.pushState({}, '', url);
+            }
+        }
+
+        // Function to mark announcement as read via AJAX
+        function markAsRead(announcementId) {
+            // Use AJAX to mark as read without page reload
+            fetch(`/announcements/mark-as-read/${announcementId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            }).then(response => {
+                if (response.ok) {
+                    // Update the UI
+                    const announcementItem = document.querySelector(`[href*="selected=${announcementId}"]`);
+                    if (announcementItem) {
+                        // Remove red dot
+                        const redDot = announcementItem.querySelector('.absolute.-top-1.-right-1');
+                        if (redDot) {
+                            redDot.remove();
+                        }
+                        
+                        // Remove inline unread indicator
+                        const inlineIndicator = announcementItem.querySelector('.ml-2.w-2.h-2');
+                        if (inlineIndicator) {
+                            inlineIndicator.remove();
+                        }
+                        
+                        // Remove "Unread" text
+                        const unreadText = announcementItem.querySelector('.ml-2.text-primary-red');
+                        if (unreadText) {
+                            unreadText.remove();
+                        }
+                        
+                        // Remove unread class if exists
+                        announcementItem.classList.remove('unread');
+                    }
+                    
+                    // Update the button in detail view if we're viewing this announcement
+                    const markButton = document.querySelector('button[onclick*="markAsRead"]');
+                    if (markButton && markButton.textContent.includes('Mark as Read')) {
+                        markButton.innerHTML = '<i class="fas fa-check mr-2"></i>Marked as Read';
+                        markButton.classList.remove('bg-primary-red', 'text-white', 'hover:bg-red-600');
+                        markButton.classList.add('bg-green-100', 'text-green-600');
+                    }
+                    
+                    // Update unread count
+                    updateUnreadCount();
+                }
+            }).catch(error => console.error('Error marking as read:', error));
+            
+            return false;
+        }
+
+        // Function to select an announcement
+        function selectAnnouncement(announcementId, event) {
+            if (event) {
+                event.preventDefault();
+            }
+            
+            // First mark as read via AJAX
+            markAsRead(announcementId);
+            
+            // Then navigate to the announcement
+            const url = new URL(window.location);
+            url.searchParams.set('selected', announcementId);
+            
+            // Keep search term if exists
+            if (currentSearchTerm) {
+                url.searchParams.set('search', currentSearchTerm);
+            }
+            
+            // Navigate to the new URL
+            window.location.href = url.toString();
+        }
+
+        // Function to show announcement detail
+        function showDetail() {
+            if (isMobile()) {
+                listContainer.classList.add('hidden');
+                detailContainer.classList.remove('hidden');
+                detailContainer.scrollTop = 0;
+            }
+        }
+
+        // Function to search announcements via AJAX
+        function searchAnnouncements() {
+            const searchInput = document.getElementById('searchInput');
+            const searchTerm = searchInput.value.trim();
+            const searchLoading = document.getElementById('searchLoading');
+            const activeSearch = document.getElementById('activeSearch');
+            const searchTermSpan = document.getElementById('searchTerm');
+            
+            // Clear previous timeout
+            clearTimeout(searchTimeout);
+            
+            // Show loading indicator for searches
+            if (searchTerm.length > 0) {
+                searchLoading.classList.remove('hidden');
+            } else {
+                searchLoading.classList.add('hidden');
+                activeSearch.classList.add('hidden');
+            }
+            
+            // Set a timeout to avoid too many requests
+            searchTimeout = setTimeout(() => {
+                currentSearchTerm = searchTerm;
+                
+                // If search term is empty, clear results and hide active search
+                if (searchTerm === '') {
+                    clearSearch();
+                    searchLoading.classList.add('hidden');
+                    return;
+                }
+                
+                // Don't search if term hasn't changed
+                if (searchTerm === lastSearchTerm) {
+                    searchLoading.classList.add('hidden');
+                    return;
+                }
+                
+                lastSearchTerm = searchTerm;
+                
+                // Show active search indicator
+                activeSearch.classList.remove('hidden');
+                searchTermSpan.textContent = `"${searchTerm}"`;
+                
+                // Get current URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const selectedAnnouncement = urlParams.get('selected');
+                const statusFilter = urlParams.get('status');
+                const categoryFilter = urlParams.get('category');
+                
+                // Build the AJAX request URL
+                let ajaxUrl = `/announcements/ajax-search/?search=${encodeURIComponent(searchTerm)}`;
+                
+                if (selectedAnnouncement) {
+                    ajaxUrl += `&selected=${selectedAnnouncement}`;
+                }
+                if (statusFilter) {
+                    ajaxUrl += `&status=${statusFilter}`;
+                }
+                if (categoryFilter) {
+                    ajaxUrl += `&category=${categoryFilter}`;
+                }
+                
+                // Make AJAX request
+                fetch(ajaxUrl, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Update the announcement list
+                    document.getElementById('announcementListContainer').innerHTML = data.html;
+                    
+                    // Update URL without reloading page
+                    updateUrlParams({search: searchTerm});
+                    
+                    // Update stats
+                    updateStats(data.stats);
+                    
+                    // Re-attach click handlers to new announcement items
+                    attachAnnouncementClickHandlers();
+                    
+                    // Hide loading indicator
+                    searchLoading.classList.add('hidden');
+                })
+                .catch(error => {
+                    console.error('Error searching announcements:', error);
+                    searchLoading.classList.add('hidden');
+                    
+                    // Show error message
+                    document.getElementById('announcementListContainer').innerHTML = `
+                        <div class="text-center p-8 text-red-500">
+                            <i class="fas fa-exclamation-triangle text-3xl mb-3"></i>
+                            <p>Error loading search results</p>
+                            <p class="text-sm mt-2">Please try again</p>
+                        </div>
+                    `;
+                });
+            }, 300); // 300ms delay
+        }
+
+        // Function to clear search
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const activeSearch = document.getElementById('activeSearch');
+            const searchLoading = document.getElementById('searchLoading');
+            
+            // Clear input
+            searchInput.value = '';
+            lastSearchTerm = '';
+            currentSearchTerm = '';
+            
+            // Hide active search indicator
+            activeSearch.classList.add('hidden');
+            
+            // Show loading indicator
+            searchLoading.classList.remove('hidden');
+            
+            // Remove search parameter from URL
+            updateUrlParams({search: null});
+            
+            // Reload original announcements via AJAX
+            fetch(`/announcements/ajax-search/`, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('announcementListContainer').innerHTML = data.html;
+                searchLoading.classList.add('hidden');
+                updateStats(data.stats);
+                attachAnnouncementClickHandlers();
+            })
+            .catch(error => {
+                console.error('Error clearing search:', error);
+                searchLoading.classList.add('hidden');
+            });
+        }
+
+        // Function to update URL parameters without reloading
+        function updateUrlParams(params) {
+            const url = new URL(window.location);
+            
+            Object.entries(params).forEach(([key, value]) => {
+                if (value === null || value === '') {
+                    url.searchParams.delete(key);
+                } else {
+                    url.searchParams.set(key, value);
+                }
+            });
+            
+            // Update URL without reloading page
+            window.history.pushState({}, '', url);
+        }
+
+        // Function to attach click handlers to announcement items
+        function attachAnnouncementClickHandlers() {
+            document.querySelectorAll('.announcement-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Get announcement ID from href
+                    const href = this.getAttribute('href');
+                    const urlParams = new URLSearchParams(href.split('?')[1]);
+                    const announcementId = urlParams.get('selected');
+                    
+                    if (announcementId) {
+                        selectAnnouncement(announcementId, e);
+                    }
+                });
+            });
+        }
+
+        // Function to update stats
+        function updateStats(stats) {
+            if (stats) {
+                document.getElementById('totalCount').textContent = stats.total;
+                document.getElementById('unreadCount').textContent = stats.unread;
+                
+                // Update header badge
+                const headerBadge = document.querySelector('.header-unread-count');
+                if (headerBadge) {
+                    headerBadge.textContent = stats.unread;
+                    headerBadge.classList.toggle('hidden', stats.unread === 0);
+                }
+            } else {
+                // Count from current list
+                const totalItems = document.querySelectorAll('.announcement-item').length;
+                const unreadItems = document.querySelectorAll('.absolute.-top-1.-right-1').length;
+                
+                document.getElementById('totalCount').textContent = totalItems;
+                document.getElementById('unreadCount').textContent = unreadItems;
+            }
+        }
+
+        // Function to update unread count
+        function updateUnreadCount() {
+            fetch('/announcements/get-unread-count/', {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.unread_count !== undefined) {
+                    document.getElementById('unreadCount').textContent = data.unread_count;
+                    
+                    // Update header badge
+                    const headerBadge = document.querySelector('.header-unread-count');
+                    if (headerBadge) {
+                        headerBadge.textContent = data.unread_count;
+                        headerBadge.classList.toggle('hidden', data.unread_count === 0);
+                    }
+                    
+                    // Update mobile badge if exists
+                    const mobileBadge = document.querySelector('.nav.lg\\:hidden .absolute.-top-1.-right-1');
+                    if (mobileBadge) {
+                        mobileBadge.textContent = data.unread_count;
+                        mobileBadge.classList.toggle('hidden', data.unread_count === 0);
+                    }
+                }
+            })
+            .catch(error => console.error('Error updating unread count:', error));
+        }
+
+        // Function to mark all announcements as read
+        function markAllAsRead() {
+            if (!confirm('Are you sure you want to mark all announcements as read?')) {
+                return;
+            }
+            
+            fetch('/announcements/mark-all-read/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            }).then(response => {
+                if (response.ok) {
+                    // Remove all red dots
+                    document.querySelectorAll('.absolute.-top-1.-right-1').forEach(dot => {
+                        dot.remove();
+                    });
+                    
+                    // Remove inline unread indicators
+                    document.querySelectorAll('.ml-2.w-2.h-2').forEach(indicator => {
+                        indicator.remove();
+                    });
+                    
+                    // Remove "Unread" text
+                    document.querySelectorAll('.ml-2.text-primary-red').forEach(text => {
+                        text.remove();
+                    });
+                    
+                    // Update unread count
+                    updateUnreadCount();
+                    
+                    // Show success message
+                    alert('All announcements marked as read!');
+                }
+            }).catch(error => console.error('Error marking all as read:', error));
+        }
+
+        // Initialize view based on screen size and URL
+        function initializeView() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const hasSelectedAnnouncement = urlParams.has('selected');
+            const searchTerm = urlParams.get('search') || '';
+            
+            // Set current search term
+            currentSearchTerm = searchTerm;
+            
+            if (searchTerm) {
+                document.getElementById('searchInput').value = searchTerm;
+                document.getElementById('activeSearch').classList.remove('hidden');
+                document.getElementById('searchTerm').textContent = `"${searchTerm}"`;
+            }
+            
+            if (isMobile()) {
+                // On mobile, show detail if an announcement is selected
+                if (hasSelectedAnnouncement) {
+                    showDetail();
+                } else {
+                    showList();
+                }
+            } else {
+                // On desktop, always show both
+                listContainer.classList.remove('hidden');
+                detailContainer.classList.remove('hidden');
+            }
+        }
+
+        // Handle browser back/forward for search
+        window.addEventListener('popstate', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchTerm = urlParams.get('search') || '';
+            
+            // Update search input
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = searchTerm;
+            currentSearchTerm = searchTerm;
+            
+            // Update active search indicator
+            const activeSearch = document.getElementById('activeSearch');
+            const searchTermSpan = document.getElementById('searchTerm');
+            
+            if (searchTerm) {
+                activeSearch.classList.remove('hidden');
+                searchTermSpan.textContent = `"${searchTerm}"`;
+            } else {
+                activeSearch.classList.add('hidden');
+            }
+            
+            // Re-initialize view for mobile
+            initializeView();
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeView();
+            attachAnnouncementClickHandlers();
+            
+            // Add click animations
+            document.querySelectorAll('.announcement-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    this.classList.add('opacity-75');
+                    setTimeout(() => {
+                        this.classList.remove('opacity-75');
+                    }, 300);
+                });
+            });
+        });
+
+        // Re-evaluate view on resize
+        window.addEventListener('resize', () => {
+            if (!isMobile()) {
+                listContainer.classList.remove('hidden');
+                detailContainer.classList.remove('hidden');
+            } else {
+                initializeView();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!-- templates/pages/Inspiration/manage_inspiration.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Inspiration | NSK Hup App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .form-input, .form-textarea, .form-select {
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .preview-card {
+            background: linear-gradient(135deg, #5d678d 0%, #667eea 100%);
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .icon-option {
+            transition: all 0.2s ease;
+        }
+        
+        .icon-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .icon-option.selected {
+            background-color: #3b82f6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">Manage Inspiration</h1>
+                    <p class="text-gray-600 mt-2">Edit the inspirational quote displayed on the dashboard</p>
+                </div>
+                <a href="{% url 'dashboard_hr_personnel' %}" 
+                   class="bg-gray-600 hover:bg-gray-700 text-white font-medium py-2.5 px-5 rounded-lg transition flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %} p-4 rounded-lg mb-3
+                        {% if message.tags == 'success' %}bg-green-100 border border-green-300 text-green-700
+                        {% elif message.tags == 'error' %}bg-red-100 border border-red-300 text-red-700
+                        {% elif message.tags == 'warning' %}bg-yellow-100 border border-yellow-300 text-yellow-700
+                        {% else %}bg-blue-100 border border-blue-300 text-blue-700{% endif %}">
+                <div class="flex items-center">
+                    <i class="fas 
+                        {% if message.tags == 'success' %}fa-check-circle mr-2
+                        {% elif message.tags == 'error' %}fa-times-circle mr-2
+                        {% elif message.tags == 'warning' %}fa-exclamation-triangle mr-2
+                        {% else %}fa-info-circle mr-2{% endif %}">
+                    </i>
+                    {{ message }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Form -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-6">Edit Inspiration Content</h2>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <!-- Subtitle -->
+                    <div class="mb-6">
+                        <label for="id_subtitle" class="block text-sm  font-medium text-gray-700 mb-1">
+                            Subtitle
+                        </label>
+                        {{ form.subtitle }}
+                        {% if form.subtitle.help_text %}
+                        <p class="mt-1 text-sm border-color text-gray-500">{{ form.subtitle.help_text }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Quote Content -->
+                    <div class="mb-6">
+                        <label for="id_quote_content" class="block text-sm font-medium text-gray-700 mb-1">
+                            Quote Content <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.quote_content }}
+                        <div class="mt-2 p-3 bg-blue-50 rounded-lg">
+                            <p class="text-sm text-blue-700">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                <strong>Tip:</strong> Use <code class="bg-blue-100 px-1 rounded">{company}</code> in your text to automatically insert "<strong>{{ form.instance.company_name|default:"NSK IT Solutions" }}</strong>" with bold styling.
+                            </p>
+                            <p class="text-sm text-blue-700 mt-1">
+                                Example: "At {company}, we don't just build technology..."
+                            </p>
+                        </div>
+                        {% if form.quote_content.errors %}
+                        <div class="mt-2 text-red-600 text-sm">
+                            {{ form.quote_content.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Author Information -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label for="id_author_first_name" class="block text-sm font-medium text-gray-700 mb-1">
+                                Author First Name
+                            </label>
+                            {{ form.author_first_name }}
+                        </div>
+                        <div>
+                            <label for="id_author_last_name" class="block text-sm font-medium text-gray-700 mb-1">
+                                Author Last Name
+                            </label>
+                            {{ form.author_last_name }}
+                        </div>
+                    </div>
+                    
+                    <!-- Author Title -->
+                    <div class="mb-6">
+                        <label for="id_author_title" class="block text-sm font-medium text-gray-700 mb-1">
+                            Author Title/Description
+                        </label>
+                        {{ form.author_title }}
+                    </div>
+                    
+                    <!-- Author Icon -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">
+                            Author Icon
+                        </label>
+                        <div class="grid grid-cols-5 gap-3">
+                            {% for value, label in form.fields.author_icon.choices %}
+                            <div class="relative">
+                                <input type="radio" 
+                                       id="icon_{{ value }}" 
+                                       name="author_icon" 
+                                       value="{{ value }}"
+                                       class="absolute opacity-0"
+                                       {% if form.author_icon.value == value %}checked{% endif %}>
+                                <label for="icon_{{ value }}" 
+                                       class="icon-option flex flex-col items-center justify-center p-3 border-2 rounded-lg cursor-pointer 
+                                              {% if form.author_icon.value == value %}border-blue-500 bg-blue-50 selected{% else %}border-gray-200 hover:border-blue-300{% endif %}">
+                                    <i class="fas 
+                                        {% if value == 'user' %}fa-user
+                                        {% elif value == 'quote-left' %}fa-quote-left
+                                        {% elif value == 'lightbulb' %}fa-lightbulb
+                                        {% elif value == 'star' %}fa-star
+                                        {% elif value == 'fire' %}fa-fire
+                                        {% elif value == 'heart' %}fa-heart
+                                        {% elif value == 'rocket' %}fa-rocket
+                                        {% elif value == 'trophy' %}fa-trophy
+                                        {% elif value == 'crown' %}fa-crown
+                                        {% elif value == 'medal' %}fa-medal{% endif %}
+                                        text-xl mb-2"></i>
+                                    <span class="text-xs text-center">{{ label|slice:":10" }}</span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Company Name -->
+                    <div class="mb-6">
+                        <label for="id_company_name" class="block text-sm font-medium text-gray-700 mb-1">
+                            Company Name
+                        </label>
+                        {{ form.company_name }}
+                        <p class="mt-1 text-sm text-gray-500">This will replace {company} in the quote.</p>
+                    </div>
+                    
+                    <!-- Active Status -->
+                    <div class="mb-8">
+                        <div class="flex items-center">
+                            {{ form.is_active }}
+                            <label for="id_is_active" class="ml-2 block text-sm font-medium text-gray-700">
+                                Show on dashboard
+                            </label>
+                        </div>
+                        <p class="mt-1 text-sm text-gray-500">When unchecked, the inspiration section will be hidden from the dashboard.</p>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                        <a href="{% url 'dashboard_hr_personnel' %}" 
+                           class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+                            Cancel
+                        </a>
+                        <button type="submit" 
+                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center">
+                            <i class="fas fa-save mr-2"></i>
+                            Save Inspiration
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Preview -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-6">Live Preview</h2>
+                <p class="text-gray-600 mb-4">This is how your inspiration will appear on the dashboard:</p>
+                
+                <!-- Preview Card -->
+                <div class="preview-card p-8 relative">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-16 translate-x-16"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-yellow-400 flex items-center justify-center mr-4">
+                                <i class="fas fa-quote-left text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-white" id="previewSubtitle">
+                                    {{ form.instance.subtitle|default:"Daily Inspiration" }}
+                                </h3>
+                                <p class="text-white/70" id="previewDescription">
+                                    Words to power your day
+                                </p>
+                            </div>
+                        </div>
+                        <blockquote class="text-white/90 text-lg leading-relaxed italic mb-6" id="previewQuote">
+                            {{ form.instance.formatted_quote|default:"At <span class='font-bold text-white'>NSK IT Solutions</span>, we don't just build technology—we build bridges between innovation and reliability. Your dedication turns complex challenges into seamless solutions."|safe }}
+                        </blockquote>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center mr-3">
+                                    <i class="{{ form.instance.icon_class|default:'fas fa-user' }} text-white" id="previewIcon"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white font-semibold" id="previewAuthor">
+                                        {{ form.instance.author_full_name|default:"Steve Jobs" }}
+                                    </p>
+                                    <p class="text-white/60 text-sm" id="previewTitle">
+                                        {{ form.instance.author_title|default:"Technology Visionary" }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-white/50">
+                                <i class="fas fa-share-alt mr-4 cursor-pointer hover:text-white transition-colors"></i>
+                                <i class="fas fa-heart cursor-pointer hover:text-red-300 transition-colors"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preview Instructions -->
+                <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                    <h4 class="font-medium text-gray-700 mb-2">Preview Instructions:</h4>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>
+                            Changes update in real-time as you type
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>
+                            Icon selection updates immediately
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>
+                            Click "Save Inspiration" to apply changes
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Last Updated -->
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <p class="text-sm text-gray-500">
+                        <i class="fas fa-history mr-1"></i>
+                        Last updated: 
+                        {% if inspiration.updated_at %}
+                            {{ inspiration.updated_at|date:"F d, Y g:i A" }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </p>
+                    {% if inspiration.last_updated_by %}
+                    <p class="text-sm text-gray-500 mt-1">
+                        <i class="fas fa-user-edit mr-1"></i>
+                        Updated by: {{ inspiration.last_updated_by.get_full_name|default:inspiration.last_updated_by.username }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Form elements
+            const subtitleInput = document.getElementById('id_subtitle');
+            const quoteInput = document.getElementById('id_quote_content');
+            const firstNameInput = document.getElementById('id_author_first_name');
+            const lastNameInput = document.getElementById('id_author_last_name');
+            const titleInput = document.getElementById('id_author_title');
+            const companyInput = document.getElementById('id_company_name');
+            const iconInputs = document.querySelectorAll('input[name="author_icon"]');
+            
+            // Preview elements
+            const previewSubtitle = document.getElementById('previewSubtitle');
+            const previewQuote = document.getElementById('previewQuote');
+            const previewAuthor = document.getElementById('previewAuthor');
+            const previewTitle = document.getElementById('previewTitle');
+            const previewIcon = document.getElementById('previewIcon');
+            
+            // Icon mapping
+            const iconMap = {
+                'user': 'fas fa-user',
+                'quote-left': 'fas fa-quote-left',
+                'lightbulb': 'fas fa-lightbulb',
+                'star': 'fas fa-star',
+                'fire': 'fas fa-fire',
+                'heart': 'fas fa-heart',
+                'rocket': 'fas fa-rocket',
+                'trophy': 'fas fa-trophy',
+                'crown': 'fas fa-crown',
+                'medal': 'fas fa-medal',
+            };
+            
+            // Update preview functions
+            function updatePreview() {
+                // Update subtitle
+                previewSubtitle.textContent = subtitleInput.value || 'Daily Inspiration';
+                
+                // Update author name
+                const firstName = firstNameInput.value || 'Steve';
+                const lastName = lastNameInput.value || 'Jobs';
+                previewAuthor.textContent = `${firstName} ${lastName}`;
+                
+                // Update author title
+                previewTitle.textContent = titleInput.value || 'Technology Visionary';
+                
+                // Update quote with company name
+                let quoteText = quoteInput.value || 'At {company}, we don\'t just build technology—we build bridges between innovation and reliability.';
+                const companyName = companyInput.value || 'NSK IT Solutions';
+                const companyHtml = `<span class="font-bold text-white">${companyName}</span>`;
+                quoteText = quoteText.replace(/{company}/g, companyHtml);
+                previewQuote.innerHTML = `"${quoteText}"`;
+                
+                // Update icon
+                const selectedIcon = document.querySelector('input[name="author_icon"]:checked');
+                if (selectedIcon) {
+                    const iconValue = selectedIcon.value;
+                    previewIcon.className = `${iconMap[iconValue]} text-white`;
+                }
+            }
+            
+            // Add event listeners for real-time preview
+            subtitleInput.addEventListener('input', updatePreview);
+            quoteInput.addEventListener('input', updatePreview);
+            firstNameInput.addEventListener('input', updatePreview);
+            lastNameInput.addEventListener('input', updatePreview);
+            titleInput.addEventListener('input', updatePreview);
+            companyInput.addEventListener('input', updatePreview);
+            
+            // Icon selection
+            iconInputs.forEach(input => {
+                input.addEventListener('change', updatePreview);
+            });
+            
+            // Initialize preview
+            updatePreview();
+            
+            // Form submission confirmation
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Saving...';
+                submitBtn.disabled = true;
+            });
+        });
+    </script>
+</body>
+</html>

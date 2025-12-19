@@ -1,0 +1,66 @@
+<!-- templates/pages/Announcement/partials/announcement_list.html -->
+{% if announcements %}
+    {% for announcement in announcements %}
+    <a href="?selected={{ announcement.id }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}"
+       class="announcement-item block flex items-start p-4 border-b border-gray-100 cursor-pointer hover:bg-red-50 transition-colors 
+              {% if selected_announcement and selected_announcement.id == announcement.id %}active{% endif %}
+              {% if not announcement.is_read_by_current_user %}unread{% endif %}"
+       onclick="selectAnnouncement('{{ announcement.id }}', event)">
+        <div class="relative flex-shrink-0 mr-3">
+            <!-- User avatar with unread indicator -->
+            <div class="announcement-icon w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg">
+                {{ announcement.author.first_name|first|upper }}
+            </div>
+            <!-- Red dot for unread announcements -->
+            {% if not announcement.is_read_by_current_user %}
+            <div class="absolute -top-1 -right-1 w-3 h-3 bg-primary-red border-2 border-white rounded-full unread-dot"></div>
+            {% endif %}
+        </div>
+        <div class="flex-grow min-w-0">
+            <div class="flex justify-between items-center mb-0.5">
+                <span class="text-sm font-semibold text-gray-800 truncate flex items-center">
+                    {{ announcement.title|truncatechars:30 }}
+                    <!-- Inline unread indicator for mobile/fallback -->
+                    {% if not announcement.is_read_by_current_user %}
+                    <span class="ml-2 w-2 h-2 bg-primary-red rounded-full flex-shrink-0" title="Unread"></span>
+                    {% endif %}
+                </span>
+                <span class="text-xs text-gray-500 flex-shrink-0 ml-2">
+                    {{ announcement.published_date|date:"D g:i A" }}
+                </span>
+            </div>
+            <p class="text-sm text-gray-600 truncate-2 leading-snug">
+                {{ announcement.content|striptags|truncatewords:15 }}
+            </p>
+            <div class="flex items-center justify-between mt-1">
+                <span class="text-xs text-gray-500">
+                    <i class="fas fa-user mr-1"></i>{{ announcement.author.get_full_name|default:announcement.author.username }}
+                </span>
+                <span class="text-xs text-gray-500">
+                    <i class="fas fa-eye mr-1"></i>{{ announcement.read_count }}
+                    {% if not announcement.is_read_by_current_user %}
+                    <span class="ml-2 text-primary-red text-xs font-medium">
+                        <i class="fas fa-circle mr-1"></i>Unread
+                    </span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+{% else %}
+    <div class="text-center p-8 text-gray-500">
+        {% if search_query %}
+        <i class="fas fa-search text-4xl mb-4"></i>
+        <p>No announcements found</p>
+        <p class="text-sm mt-2">No results for "{{ search_query }}"</p>
+        <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-primary-red text-white rounded-lg hover:bg-red-600 transition-colors">
+            <i class="fas fa-times mr-2"></i>Clear Search
+        </button>
+        {% else %}
+        <i class="fas fa-bell-slash text-4xl mb-4"></i>
+        <p>No announcements available</p>
+        <p class="text-sm mt-2">Check back later for updates</p>
+        {% endif %}
+    </div>
+{% endif %}

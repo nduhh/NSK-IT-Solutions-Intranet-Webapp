@@ -1,0 +1,64 @@
+<!-- templates/pages/Inspiration/inspiration.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Daily Inspiration</h1>
+            <p class="text-gray-600 mt-2">Words to power your day</p>
+            
+            {% if user.profile.is_hr_personnel or user.profile.is_admin %}
+            <div class="mt-4">
+                <a href="{% url 'manage_inspiration' %}" 
+                   class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                    <i class="fas fa-edit mr-2"></i>
+                    Manage Inspiration
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Inspiration Card -->
+        <div class="glass hover-3d rounded-3xl overflow-hidden gradient-blue relative mb-8">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-16 translate-x-16"></div>
+            <div class="p-8 relative z-10">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-accent-orange to-yellow-400 flex items-center justify-center mr-4">
+                        <i class="{{ inspiration.icon_class }} text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-white">{{ inspiration.get_subtitle_display }}</h3>
+                        <p class="text-white/70">Words to power your day</p>
+                    </div>
+                </div>
+                <blockquote class="text-white/90 text-lg leading-relaxed italic mb-6">
+                    "{{ inspiration.quote_content }}"
+                </blockquote>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        <div>
+                            <p class="text-white font-semibold">{{ inspiration.author_full_name }}</p>
+                            <p class="text-white/60 text-sm">Author</p>
+                        </div>
+                    </div>
+                    <div class="text-white/50">
+                        <i class="fas fa-share-alt mr-4 cursor-pointer hover:text-white transition-colors"></i>
+                        <i class="fas fa-heart cursor-pointer hover:text-red-300 transition-colors"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Last Updated -->
+        <div class="text-center text-gray-500 text-sm">
+            Last updated: {{ inspiration.updated_at|date:"F d, Y" }}
+        </div>
+    </div>
+</div>
+{% endblock %}

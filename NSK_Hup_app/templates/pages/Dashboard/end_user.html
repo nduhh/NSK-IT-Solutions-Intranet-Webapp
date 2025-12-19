@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSK IT Solutions Dashboard</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Use Inter font -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Animate.css for animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            --primary-red: #d84545;
+            --primary-blue: #5d678d;
+            --accent-orange: #ff7e5f;
+            --accent-teal: #2dd4bf;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #f0f2f5 100%);
+            min-height: 100vh;
+        }
+        
+        /* Glass morphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+        
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Gradient backgrounds */
+        .gradient-red {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #ff6b6b 100%);
+        }
+        
+        .gradient-blue {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #667eea 100%);
+        }
+        
+        .gradient-purple {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-teal {
+            background: linear-gradient(135deg, #0ea5e9 0%, var(--accent-teal) 100%);
+        }
+        
+        /* Custom animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(216, 69, 69, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(216, 69, 69, 0.6); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+        
+        .hover-3d {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-3d:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .shimmer-effect {
+            background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.1) 50%, transparent 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-red);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c03939;
+        }
+        
+        /* Card styling */
+        .card {
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-red), var(--accent-orange));
+        }
+        
+        /* News carousel */
+        .news-carousel-container {
+            scroll-behavior: smooth;
+        }
+        
+        .news-item {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--accent-orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Neumorphism effect */
+        .neumorphism {
+            border-radius: 20px;
+            background: #f0f2f5;
+            box-shadow: 20px 20px 60px #d9dbde, -20px -20px 60px #ffffff;
+        }
+        
+        /* Particle effect background */
+        .particles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(216, 69, 69, 0.1);
+            animation: float 20s infinite linear;
+        }
+    </style>
+    
+    <script> 
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-red': '#d84545',
+                        'primary-blue': '#5d678d',
+                        'accent-orange': '#ff7e5f',
+                        'accent-teal': '#2dd4bf',
+                        'gradient-start': '#667eea',
+                        'gradient-starts': '#2c50f0ff',
+                        'gradient-start-Icon': '#586391ff',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="min-h-screen">
+    <!-- Particle Background -->
+    <div class="particles-container hidden lg:block"></div>
+
+    <!-- 1. HEADER / NAVIGATION BAR -->
+{% include 'includes/navbar.html' %}
+
+    <!-- MAIN CONTENT LAYOUT -->
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 relative z-10">
+        <!-- Welcome Banner -->
+        <div class="mb-8 p-6 rounded-3xl gradient-red text-white shadow-xl hover-3d">
+            <div class="flex flex-col lg:flex-row items-center justify-between">
+                <div class="mb-6 lg:mb-0 lg:mr-8">
+                    <h1 class="text-3xl lg:text-4xl font-bold mb-3">Welcome back, {{ user.get_full_name|default:"Team Member" }}!</h1>
+                    <p class="text-white/90 mb-4">Here's what's happening at NSK IT Solutions today.</p>
+                </div>
+                <div class="text-center">                    
+                    <p class="text-sm opacity-90">Keep your productivity <span class="font-bold">100%</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+            <!-- NEWS & INSPIRING SECTION -->
+            <div class="lg:col-span-2 space-y-6 lg:space-y-8">
+                <!-- NEWS CAROUSEL -->
+                <div class="card glass-dark gradient-red shadow-2xl overflow-hidden">
+                    <div class="relative p-6 lg:p-8">
+                        <!-- Animated background elements -->
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-32 translate-x-32"></div>
+                        <div class="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-24 -translate-x-24"></div>
+                        
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-center mb-8">
+                                <div>
+                                    <h2 class="text-3xl lg:text-4xl font-bold text-white mb-2">Latest News</h2>
+                                    <div class="w-24 h-1 bg-gradient-to-r from-white to-accent-orange rounded-full"></div>
+                                </div>
+                                <a href="{% url 'news_page' %}" class="group flex items-center space-x-2 text-white/90 hover:text-white transition-all">
+                                    <span class="font-medium">View All</span>
+                                    <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-all">
+                                        <i class="fas fa-arrow-right text-sm"></i>
+                                    </div>
+                                </a>
+                            </div>
+                            
+                            <!-- Enhanced News Carousel -->
+                            <div class="relative">
+                                <div class="news-carousel-container" id="newsCarousel">
+                                    {% if news_content %}
+                                    {% for news in news_content %}
+                                    <div class="news-item {% if forloop.counter0 != 0 %}hidden opacity-0{% endif %} glass hover-3d rounded-3xl p-6 mb-6 border border-white/20">
+                                        <div class="flex flex-col lg:flex-row items-start">
+                                            <!-- News Image with Glow -->
+                                            <div class="lg:w-1/3 mb-4 lg:mb-0 lg:mr-6">
+                                                <div class="relative overflow-hidden rounded-2xl aspect-video">
+                                                    {% if news.image_url %}
+                                                    <img src="{{ news.image_url}}" alt="{{ news.title }}" 
+                                                         class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                                                    {% else %}
+                                                    <div class="w-full h-full gradient-blue flex items-center justify-center">
+                                                        <i class="fas fa-newspaper text-white text-4xl"></i>
+                                                    </div>
+                                                    {% endif %}
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- News Content -->
+                                            <div class="lg:w-2/3">
+                                                <div class="flex items-center justify-between mb-3">
+                                                    <span class="px-3 py-1 bg-white/20 rounded-full text-xs text-white">{{ news.category.name|default:"Update" }}</span>
+                                                    <span class="text-white/70 text-sm">{{ news.published_date|timesince|default:"Recently" }} ago</span>
+                                                </div>
+                                                <h3 class="text-xl font-bold text-white mb-3">{{ news.title }}</h3>
+                                                <p class="text-white/80 mb-4 line-clamp-3">{{ news.content|truncatewords:50 }}</p>
+                                                <div class="flex items-center justify-between">
+                                                    <div class="flex items-center">
+                                                        <div class="w-8 h-8 rounded-full gradient-teal flex items-center justify-center mr-2">
+                                                            <i class="fas fa-user text-white text-sm"></i>
+                                                        </div>
+                                                        <span class="text-white/90 text-sm">{{ news.author.get_full_name|default:news.author.username }}</span>
+                                                    </div>
+                                                    <button class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-white text-sm transition-all">
+                                                        Read More <i class="fas fa-arrow-right ml-1"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Carousel Controls -->
+                                <div class="flex items-center justify-between mt-8">
+                                    <div class="flex items-center space-x-2">
+                                        {% for news in news_content %}
+                                        <button class="carousel-indicator w-3 h-3 rounded-full transition-all duration-300 {% if forloop.counter0 == 0 %}bg-white w-8{% else %}bg-white/40{% endif %}"></button>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="flex space-x-3">
+                                        <button class="carousel-prev w-12 h-12 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all">
+                                            <i class="fas fa-chevron-left text-white"></i>
+                                        </button>
+                                        <button class="carousel-next w-12 h-12 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all">
+                                            <i class="fas fa-chevron-right text-white"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INSPIRING BANNER -->
+                <div class="glass hover-3d rounded-3xl overflow-hidden gradient-blue relative">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-16 translate-x-16"></div>
+                    <div class="p-8 relative z-10">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-accent-orange to-yellow-400 flex items-center justify-center mr-4">
+                                <i class="fas fa-quote-left text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-white">Daily Inspiration</h3>
+                                <p class="text-white/70">Words to power your day</p>
+                            </div>
+                        </div>
+                        <blockquote class="text-white/90 text-lg leading-relaxed italic mb-6">
+                            "At <span class="font-bold text-white">NSK IT Solutions</span>, we don't just build technology—we build bridges between innovation and reliability. Your dedication turns complex challenges into seamless solutions."
+                        </blockquote>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center mr-3">
+                                    <i class="fas fa-user text-white"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white font-semibold">Steve Jobs</p>
+                                    <p class="text-white/60 text-sm">Technology Visionary</p>
+                                </div>
+                            </div>
+                            <div class="text-white/50">
+                                <i class="fas fa-share-alt mr-4 cursor-pointer hover:text-white transition-colors"></i>
+                                <i class="fas fa-heart cursor-pointer hover:text-red-300 transition-colors"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="lg:col-span-1 space-y-6 order-2">
+                  <!-- UPCOMING EVENTS -->     
+<div class="bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-gray-700">Upcoming Events</h2>
+        <a href="{% url 'view_full_calendar' %}" class="text-primary-red text-sm hover:underline flex items-center">
+            View Calendar <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </a>
+    </div>
+    
+    <!-- Event List -->
+    <div class="space-y-3" id="eventsContainer">
+        <!-- Loading State -->
+        <div id="eventsLoading" class="text-center py-8">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-red mb-2"></div>
+            <p class="text-gray-500">Loading events...</p>
+        </div>
+        
+        <!-- Empty State -->
+        <div id="noEvents" class="hidden text-center py-8">
+            <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-calendar text-gray-400 text-xl"></i>
+            </div>
+            <p class="text-gray-500">No upcoming events</p>
+            <p class="text-gray-400 text-sm mt-1">Check back later for updates</p>
+        </div>
+    </div>
+</div>
+
+                <!-- QUICK LINKS -->
+                <div class="bg-white p-4 rounded-xl shadow-lg hover-lift">
+                    <h2 class="text-xl font-bold text-gray-700 mb-4">Quick Links</h2>
+                    
+                    <div class="nsk-light-gray p-4 rounded-lg grid grid-cols-4 gap-4">
+                        <a href="#" class="flex flex-col items-center p-3 rounded-lg hover:bg-white transition-all duration-200 group" title="Cloud Storage">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-blue-200 transition-all">
+                                <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"></path></svg>
+                            </div>
+                            <span class="text-xs text-gray-600 font-medium">Cloud</span>
+                        </a>
+                        
+                        <a href="#" class="flex flex-col items-center p-3 rounded-lg hover:bg-white transition-all duration-200 group" title="Photo Gallery">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-yellow-200 transition-all">
+                                <svg class="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <span class="text-xs text-gray-600 font-medium">Photos</span>
+                        </a>
+                        
+                        <a href="#" class="flex flex-col items-center p-3 rounded-lg hover:bg-white transition-all duration-200 group" title="Teams">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-purple-200 transition-all">
+                                <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM7.07 18.28c.43-.9 3.05-1.78 4.93-1.78s4.51.88 4.93 1.78C15.57 19.36 13.86 20 12 20s-3.57-.64-4.93-1.72zm11.29-1.45c-1.43-1.74-4.9-2.33-6.36-2.33s-4.93.59-6.36 2.33C4.62 15.49 4 13.82 4 12c0-4.41 3.59-8 8-8s8 3.59 8 8c0 1.82-.62 3.49-1.64 4.83zM12 6c-1.94 0-3.5 1.56-3.5 3.5S10.06 13 12 13s3.5-1.56 3.5-3.5S13.94 6 12 6zm0 5c-.83 0-1.5-.67-1.5-1.5S11.17 8 12 8s1.5.67 1.5 1.5S12.83 11 12 11z"></path></svg>
+                            </div>
+                            <span class="text-xs text-gray-600 font-medium">Teams</span>
+                        </a>
+                        
+                        <a href="#" class="flex flex-col items-center p-3 rounded-lg hover:bg-white transition-all duration-200 group" title="LinkedIn">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-blue-200 transition-all">
+                                <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
+                            </div>
+                            <span class="text-xs text-gray-600 font-medium">LinkedIn</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    {% include 'includes/footer.html' %}
+
+    <!-- JavaScript -->
+    <script>
+        // Enhanced particle background
+        function createParticles() {
+            const container = document.querySelector('.particles-container');
+            if (!container) return;
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = `${Math.random() * 100 + 50}px`;
+                particle.style.height = particle.style.width;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.opacity = Math.random() * 0.1 + 0.05;
+                particle.style.animationDuration = `${Math.random() * 30 + 20}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(particle);
+            }
+        }
+
+        // Enhanced news carousel
+        function initEnhancedCarousel() {
+            const newsContainer = document.getElementById('newsCarousel');
+            if (!newsContainer) return;
+            
+            const items = newsContainer.querySelectorAll('.news-item');
+            const indicators = document.querySelectorAll('.carousel-indicator');
+            const prevBtn = document.querySelector('.carousel-prev');
+            const nextBtn = document.querySelector('.carousel-next');
+            
+            let currentIndex = 0;
+            
+            function showItem(index) {
+                items.forEach((item, i) => {
+                    item.classList.toggle('hidden', i !== index);
+                    item.classList.toggle('opacity-0', i !== index);
+                    item.classList.toggle('opacity-100', i === index);
+                    
+                    // Add animation
+                    if (i === index) {
+                        item.classList.add('animate__animated', 'animate__fadeIn');
+                        setTimeout(() => {
+                            item.classList.remove('animate__animated', 'animate__fadeIn');
+                        }, 500);
+                    }
+                });
+                
+                indicators.forEach((indicator, i) => {
+                    indicator.classList.toggle('bg-white', i === index);
+                    indicator.classList.toggle('bg-white/40', i !== index);
+                    indicator.style.width = i === index ? '32px' : '12px';
+                });
+                
+                currentIndex = index;
+            }
+            
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    let newIndex = currentIndex - 1;
+                    if (newIndex < 0) newIndex = items.length - 1;
+                    showItem(newIndex);
+                });
+            }
+            
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    let newIndex = currentIndex + 1;
+                    if (newIndex >= items.length) newIndex = 0;
+                    showItem(newIndex);
+                });
+            }
+            
+            indicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => showItem(index));
+            });
+            
+            // Auto rotate
+            setInterval(() => {
+                let newIndex = currentIndex + 1;
+                if (newIndex >= items.length) newIndex = 0;
+                showItem(newIndex);
+            }, 5000);
+            
+            showItem(0);
+        }
+
+        // Enhanced events
+        const events = [
+            { date: 'Today', title: 'Team Sync Meeting', time: '10:00 AM', color: 'red' },
+            { date: 'Tomorrow', title: 'Client Presentation', time: '2:00 PM', color: 'blue' },
+            { date: 'Sep 5', title: 'Security Workshop', time: '9:00 AM', color: 'purple' },
+            { date: 'Sep 12', title: 'Quarterly Review', time: '11:00 AM', color: 'teal' },
+            { date: 'Sep 20', title: 'Innovation Day', time: 'All Day', color: 'orange' }
+        ];
+
+        function renderEvents() {
+            const container = document.getElementById('eventsContainer');
+            if (!container) return;
+            
+            container.innerHTML = events.map(event => `
+                <div class="group relative p-4 rounded-xl border border-gray-200 hover:border-${event.color}-300 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-${event.color}-500 rounded-l-xl"></div>
+                    <div class="flex items-center">
+                        <div class="mr-4 text-center">
+                            <div class="w-14 h-14 rounded-lg bg-${event.color}-100 flex flex-col items-center justify-center">
+                                <span class="text-${event.color}-600 font-bold text-lg">${event.date.split(' ')[1] || event.date.charAt(0)}</span>
+                                <span class="text-${event.color}-600 text-xs">${event.date.split(' ')[0] || 'Sep'}</span>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-800 group-hover:text-${event.color}-600 transition-colors">${event.title}</h4>
+                            <p class="text-gray-500 text-sm mt-1">
+                                <i class="far fa-clock mr-1"></i> ${event.time}
+                            </p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400 group-hover:text-${event.color}-500 transition-colors"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            initEnhancedCarousel();
+            renderEvents();
+            
+            // Add hover effects to all cards
+            document.querySelectorAll('.hover-3d').forEach(card => {
+                card.addEventListener('mousemove', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateY = (x - centerX) / 25;
+                    const rotateX = (centerY - y) / 25;
+                    
+                    this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+                });
+            });
+            
+            // Add click animations
+            document.querySelectorAll('button, a').forEach(element => {
+                element.addEventListener('click', function(e) {
+                    if (this.getAttribute('href') === '#' || this.tagName === 'BUTTON') {
+                        e.preventDefault();
+                        this.classList.add('animate__animated', 'animate__pulse');
+                        setTimeout(() => {
+                            this.classList.remove('animate__animated', 'animate__pulse');
+                        }, 300);
+                    }
+                });
+            });
+        });
+        // Load and render upcoming events
+// Load and render upcoming events
+async function loadUpcomingEvents() {
+    try {
+        const eventsContainer = document.getElementById('eventsContainer');
+        const loading = document.getElementById('eventsLoading');
+        const noEvents = document.getElementById('noEvents');
+        
+        // Show loading state
+        if (loading) loading.classList.remove('hidden');
+        if (noEvents) noEvents.classList.add('hidden');
+        
+        const response = await fetch('/get-upcoming-events/', {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': getCSRFToken()
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (!data.events || data.events.length === 0) {
+            if (loading) loading.classList.add('hidden');
+            if (noEvents) noEvents.classList.remove('hidden');
+            return;
+        }
+        
+        // Render events
+        eventsContainer.innerHTML = data.events.map(event => `
+            <div class="group relative p-4 rounded-xl border border-gray-100 hover:border-${event.color}-200 hover:shadow-lg transition-all duration-300 cursor-pointer"
+                 onclick="showEventDetails(${event.id})">
+                <div class="absolute left-0 top-0 bottom-0 w-1 bg-${event.color}-500 rounded-l-xl ${event.is_today ? 'animate-pulse' : ''}"></div>
+                <div class="flex items-center">
+                    <div class="mr-4 text-center min-w-[70px]">
+                        <div class="w-16 h-16 rounded-lg bg-${event.color}-100 flex flex-col items-center justify-center group-hover:bg-${event.color}-200 transition-colors">
+                            <span class="text-${event.color}-600 font-bold text-lg">${event.day_number}</span>
+                            <span class="text-${event.color}-600 text-xs uppercase">${event.month_short}</span>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h4 class="font-semibold text-gray-800 group-hover:text-${event.color}-600 
+                                transition-colors overflow-hidden">
+                                ${event.title}
+                            </h4>
+
+                        </div>
+                        <p class="text-gray-600 text-sm mb-1 flex items-center">
+                            <i class="far fa-clock mr-2 text-${event.color}-500"></i>
+                            <span class="${event.is_today ? 'font-bold text-primary-red' : 'text-gray-600'}">
+                                ${event.date_display} • ${event.time}
+                            </span>
+                        </p>
+                        <p class="text-gray-500 text-sm flex items-center">
+                            <i class="fas fa-map-marker-alt mr-2 text-gray-400"></i>
+                            <span class="truncate">${event.location}</span>
+                        </p>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400 group-hover:text-${event.color}-500 transition-colors ml-2"></i>
+                </div>
+                
+                ${event.is_today ? `
+                <div class="absolute -top-2 -right-2">
+                    <span class="px-2 py-1 bg-primary-red text-white text-xs font-bold rounded-full animate-pulse">
+                        TODAY
+                    </span>
+                </div>
+                ` : ''}
+            </div>
+        `).join('');
+        
+        // Hide loading state
+        if (loading) loading.classList.add('hidden');
+        
+    } catch (error) {
+        console.error('Error loading events:', error);
+        const eventsContainer = document.getElementById('eventsContainer');
+        const loading = document.getElementById('eventsLoading');
+        
+        if (loading) loading.classList.add('hidden');
+        eventsContainer.innerHTML = `
+            <div class="text-center py-8">
+                <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-500 text-xl"></i>
+                </div>
+                <p class="text-gray-500 mb-2">Failed to load events</p>
+                <button onclick="loadUpcomingEvents()" class="px-4 py-2 bg-primary-red text-white rounded-lg hover:bg-red-600 transition-colors">
+                    Retry
+                </button>
+            </div>
+        `;
+    }
+}
+
+// Helper function to get CSRF token
+function getCSRFToken() {
+    const cookieValue = document.cookie
+        .split('; ')
+        .find(row => row.startsWith('csrftoken='))
+        ?.split('=')[1];
+    return cookieValue || '';
+}
+
+// Show event details modal
+// Show event details modal
+async function showEventDetails(eventId) {
+    try {
+        const response = await fetch(`/hr-personnel/event/${eventId}/details/`);
+        const event = await response.json();
+        
+        // Update modal content
+        document.getElementById('modalTitle').textContent = event.title;
+        
+        const content = document.getElementById('modalContent');
+        content.innerHTML = `
+            <div class="space-y-4">
+                <div class="flex items-start space-x-4">
+                    <div class="w-12 h-12 rounded-lg ${event.type_class} flex items-center justify-center">
+                        <i class="fas fa-calendar text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-700">Date & Time</p>
+                        <p class="text-gray-600">${event.date_time}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-4">
+                    <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center">
+                        <i class="fas fa-map-marker-alt text-gray-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-700">Location</p>
+                        <p class="text-gray-600">${event.location}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-4">
+                    <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center">
+                        <i class="fas fa-user text-gray-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-700">Organizer</p>
+                        <p class="text-gray-600">${event.organizer}</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="flex-1">
+                        <span class="px-3 py-1 ${event.type_class} text-white rounded-full text-sm">
+                            ${event.type}
+                        </span>
+                    </div>
+                    <div class="flex-1">
+                        <span class="px-3 py-1 ${event.priority_class} text-gray-700 rounded-full text-sm">
+                            ${event.priority}
+                        </span>
+                    </div>
+                </div>
+                
+                ${event.description ? `
+                <div class="pt-4 border-t border-gray-200">
+                    <p class="font-medium text-gray-700 mb-2">Description</p>
+                    <p class="text-gray-600">${event.description}</p>
+                </div>
+                ` : ''}
+                
+                ${event.attendees ? `
+                <div class="pt-4 border-t border-gray-200">
+                    <p class="font-medium text-gray-700 mb-2">Attendees</p>
+                    <p class="text-gray-600">${event.attendees}</p>
+                </div>
+                ` : ''}
+            </div>
+        `;
+        
+        // Show edit button if user can edit
+        const editBtn = document.getElementById('editEventBtn');
+        if (event.can_edit) {
+            editBtn.classList.remove('hidden');
+            editBtn.onclick = () => {
+                window.location.href = `/hr-personnel/event/${eventId}/edit/`;
+            };
+        } else {
+            editBtn.classList.add('hidden');
+        }
+        
+        // Show modal
+        document.getElementById('eventModal').classList.remove('hidden');
+        
+    } catch (error) {
+        console.error('Error loading event details:', error);
+        alert('Failed to load event details');
+    }
+}
+
+// Close modal
+function closeModal() {
+    document.getElementById('eventModal').classList.add('hidden');
+}
+
+// Close modal
+function closeModal() {
+    document.getElementById('eventModal').classList.add('hidden');
+}
+
+// Initialize everything
+document.addEventListener('DOMContentLoaded', function() {
+    createParticles();
+    initEnhancedCarousel();
+    
+    // Load upcoming events
+    loadUpcomingEvents();
+    
+    // Add hover effects to all cards
+    document.querySelectorAll('.hover-3d').forEach(card => {
+        card.addEventListener('mousemove', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateY = (x - centerX) / 25;
+            const rotateX = (centerY - y) / 25;
+            
+            this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+        });
+    });
+    
+    // Add click animations
+    document.querySelectorAll('button, a').forEach(element => {
+        element.addEventListener('click', function(e) {
+            if (this.getAttribute('href') === '#' || this.tagName === 'BUTTON') {
+                e.preventDefault();
+                this.classList.add('animate__animated', 'animate__pulse');
+                setTimeout(() => {
+                    this.classList.remove('animate__animated', 'animate__pulse');
+                }, 300);
+            }
+        });
+    });
+    
+    // Click outside modal to close
+    document.getElementById('eventModal')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+    
+    // Escape key to close modal
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+});
+    </script>
+</body>
+</html>

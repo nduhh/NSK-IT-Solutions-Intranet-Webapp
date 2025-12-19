@@ -1,0 +1,195 @@
+<!-- NSK_Hup_app/templates/NSK_Hup_app/event_detail.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ event.title }} - NSK HR Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Event Details</h1>
+                    <p class="text-gray-600">View event information</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex space-x-3">
+                    <a href="{% url 'NSK_Hup_app:calendar_view' %}" class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition">
+                        <i class="fas fa-calendar mr-2"></i>Calendar
+                    </a>
+                    <a href="{% url 'NSK_Hup_app:event_list' %}" class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition">
+                        <i class="fas fa-list mr-2"></i>All Events
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <div class="max-w-4xl mx-auto">
+            <!-- Event Header -->
+            <div class="bg-white rounded-xl shadow p-6 mb-6">
+                <div class="flex flex-col md:flex-row md:items-start justify-between mb-6">
+                    <div class="flex-1">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-3">{{ event.title }}</h2>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full text-sm {{ event.get_event_type_badge_color }}">
+                                {{ event.get_event_type_display }}
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-sm {{ event.get_priority_badge_color }}">
+                                {{ event.get_priority_display }} Priority
+                            </span>
+                            {% if is_ongoing %}
+                            <span class="px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">
+                                <i class="fas fa-circle mr-1 animate-pulse"></i>Ongoing
+                            </span>
+                            {% elif is_upcoming %}
+                            <span class="px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800">
+                                <i class="fas fa-clock mr-1"></i>Upcoming
+                            </span>
+                            {% else %}
+                            <span class="px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-800">
+                                <i class="fas fa-check mr-1"></i>Completed
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 md:mt-0 md:text-right">
+                        <div class="text-sm text-gray-500">Duration</div>
+                        <div class="text-xl font-semibold text-gray-800">{{ event.duration_hours|floatformat:1 }} hours</div>
+                    </div>
+                </div>
+                
+                <!-- Quick Info Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="flex items-center">
+                            <i class="fas fa-clock text-blue-600 text-xl mr-3"></i>
+                            <div>
+                                <div class="text-sm text-gray-600">Date & Time</div>
+                                <div class="font-medium text-gray-800">{{ event.start_datetime|date:"F d, Y" }}</div>
+                                <div class="text-sm text-gray-700">{{ event.get_event_time_range }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="flex items-center">
+                            <i class="fas fa-map-marker-alt text-green-600 text-xl mr-3"></i>
+                            <div>
+                                <div class="text-sm text-gray-600">Location</div>
+                                <div class="font-medium text-gray-800">{{ event.location }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="flex items-center">
+                            <i class="fas fa-user text-purple-600 text-xl mr-3"></i>
+                            <div>
+                                <div class="text-sm text-gray-600">Organizer</div>
+                                <div class="font-medium text-gray-800">{{ event.organizer.get_full_name|default:event.organizer.username }}</div>
+                                <div class="text-sm text-gray-700">{{ event.organizer.email }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Description -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Description</h3>
+                    <div class="bg-gray-50 p-5 rounded-lg">
+                        <p class="text-gray-700 whitespace-pre-wrap">{{ event.description }}</p>
+                    </div>
+                </div>
+                
+                <!-- Attendees -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Attendees ({{ attendees_list.count }})</h3>
+                    {% if attendees_list %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {% for attendee in attendees_list %}
+                        <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold mr-3">
+                                {{ attendee.get_full_name|default:attendee.username|slice:"0:1"|upper }}
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-800">{{ attendee.get_full_name|default:attendee.username }}</div>
+                                <div class="text-sm text-gray-600">{{ attendee.email }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="bg-gray-50 p-4 rounded-lg text-center">
+                        <p class="text-gray-600">No attendees listed for this event.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Event Timeline -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Event Timeline</h3>
+                    <div class="relative">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-gray-200"></div>
+                        
+                        <div class="ml-4 space-y-6">
+                            <div class="relative">
+                                <div class="absolute -left-7 top-1 w-4 h-4 rounded-full bg-blue-500"></div>
+                                <div class="pl-2">
+                                    <div class="font-medium text-gray-800">Event Created</div>
+                                    <div class="text-sm text-gray-600">{{ event.created_at|date:"F d, Y g:i A" }}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <div class="absolute -left-7 top-1 w-4 h-4 rounded-full bg-green-500"></div>
+                                <div class="pl-2">
+                                    <div class="font-medium text-gray-800">Event Start</div>
+                                    <div class="text-sm text-gray-600">{{ event.start_datetime|date:"F d, Y g:i A" }}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <div class="absolute -left-7 top-1 w-4 h-4 rounded-full bg-red-500"></div>
+                                <div class="pl-2">
+                                    <div class="font-medium text-gray-800">Event End</div>
+                                    <div class="text-sm text-gray-600">{{ event.end_datetime|date:"F d, Y g:i A" }}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <div class="absolute -left-7 top-1 w-4 h-4 rounded-full bg-gray-500"></div>
+                                <div class="pl-2">
+                                    <div class="font-medium text-gray-800">Last Updated</div>
+                                    <div class="text-sm text-gray-600">{{ event.updated_at|date:"F d, Y g:i A" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Back Button -->
+                <div class="pt-6 border-t border-gray-200">
+                    <a href="{% url 'NSK_Hup_app:event_list' %}" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium inline-flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Events List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8 py-6 bg-gray-800 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; {% now "Y" %} NSK HR Hub. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

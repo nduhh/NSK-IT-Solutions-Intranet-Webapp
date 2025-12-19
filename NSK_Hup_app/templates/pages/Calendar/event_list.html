@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event List - NSK HR Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- HEADER / NAVIGATION BAR -->
+    {% include 'includes/navbar.html' %}  
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 relative z-10">
+        <!-- Filters -->
+        <div class="bg-white rounded-xl shadow p-5 mb-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                <a href="{% url 'calendar_view' %}" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-150 inline-flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Calendar
+                </a>
+                <h1 class="text-2xl font-bold text-gray-800">Upcoming Events</h1>
+            </div>
+            
+            <!-- Search and Filters Form -->
+            <form method="GET" action="{% url 'event_list' %}" class="mt-4">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Search Bar -->
+                    <div class="md:col-span-2 relative">
+                        <input type="text" 
+                            name="search" 
+                            value="{{ search_query|default:'' }}"
+                            placeholder="Search events by title, description, or location..." 
+                            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 search-input">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    
+                    <!-- Type Filter -->
+                    <div>
+                        <select name="type" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="this.form.submit()">
+                            <option value="all" {% if selected_type == 'all' or not selected_type %}selected{% endif %}>All Types</option>
+                            {% for type_value, type_name in event_types %}
+                            <option value="{{ type_value }}" {% if selected_type == type_value %}selected{% endif %}>{{ type_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Priority Filter -->
+                    <div>
+                        <select name="priority" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="this.form.submit()">
+                            <option value="all" {% if selected_priority == 'all' or not selected_priority %}selected{% endif %}>All Priorities</option>
+                            {% for priority_value, priority_name in priority_levels %}
+                            <option value="{{ priority_value }}" {% if selected_priority == priority_value %}selected{% endif %}>{{ priority_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Hidden input to maintain search parameter -->
+                {% if request.GET.search %}
+                <input type="hidden" name="search" value="{{ request.GET.search }}">
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Events List -->
+        <div class="space-y-6">
+            {% if events_by_date %}
+                {% for date, date_events in events_by_date %}
+                <div class="bg-white rounded-xl shadow overflow-hidden event-date-group">
+                    <div class="bg-gray-50 px-6 py-3 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-800">
+                            <i class="far fa-calendar-alt mr-2 text-blue-600"></i>
+                            {{ date|date:"l, F d, Y" }}
+                        </h3>
+                    </div>
+                    
+                    <div class="divide-y divide-gray-200">
+                        {% for event in date_events %}
+                        <div class="px-6 py-4 hover:bg-gray-50 transition cursor-pointer event-item" 
+                             onclick="window.location.href='{% url 'event_detail' event.id %}'"
+                             data-title="{{ event.title|lower }}"
+                             data-description="{{ event.description|lower|default:'' }}"
+                             data-location="{{ event.location|lower|default:'' }}"
+                             data-type="{{ event.event_type }}"
+                             data-priority="{{ event.priority }}">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-start space-x-3">
+                                        <div class="mt-1">
+                                            <div class="w-3 h-3 rounded-full {{ event.get_event_type_badge_color|slice:'0:15' }}"></div>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-gray-800 event-title">{{ event.title }}</h4>
+                                            <div class="flex flex-wrap items-center gap-2 mt-2">
+                                                <span class="px-2 py-1 text-xs rounded-full {{ event.get_event_type_badge_color }} event-type">
+                                                    {{ event.get_event_type_display }}
+                                                </span>
+                                                <span class="px-2 py-1 text-xs rounded-full {{ event.get_priority_badge_color }} event-priority">
+                                                    {{ event.get_priority_display }}
+                                                </span>
+                                                <span class="text-sm text-gray-600">
+                                                    <i class="far fa-clock mr-1"></i>{{ event.get_event_time_range }}
+                                                </span>
+                                                {% if event.location %}
+                                                <span class="text-sm text-gray-600 event-location">
+                                                    <i class="fas fa-map-marker-alt mr-1"></i>{{ event.location }}
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            {% if event.description %}
+                                            <p class="text-sm text-gray-600 mt-2 event-description">{{ event.description|truncatechars:150 }}</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4 md:mt-0 md:ml-4 text-right">
+                                    <div class="text-sm text-gray-600">
+                                        <i class="fas fa-user mr-1"></i>{{ event.organizer.get_full_name|default:event.organizer.username }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="bg-white rounded-xl shadow p-8 text-center">
+                    <i class="fas fa-calendar-times text-4xl text-gray-400 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">No Events Found</h3>
+                    <p class="text-gray-600">Try adjusting your filters or check back later.</p>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    {% include 'includes/footer.html' %}
+
+    <!-- JavaScript for Client-Side Search -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.querySelector('input[name="search"]');
+            const eventItems = document.querySelectorAll('.event-item');
+            const eventDateGroups = document.querySelectorAll('.event-date-group');
+            const typeFilter = document.querySelector('select[name="type"]');
+            const priorityFilter = document.querySelector('select[name="priority"]');
+            
+            // Function to filter events based on all criteria
+            function filterEvents() {
+                const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+                const selectedType = typeFilter ? typeFilter.value : 'all';
+                const selectedPriority = priorityFilter ? priorityFilter.value : 'all';
+                
+                eventDateGroups.forEach(group => {
+                    const itemsInGroup = group.querySelectorAll('.event-item');
+                    let visibleItemsCount = 0;
+                    
+                    itemsInGroup.forEach(item => {
+                        const title = item.getAttribute('data-title');
+                        const description = item.getAttribute('data-description');
+                        const location = item.getAttribute('data-location');
+                        const eventType = item.getAttribute('data-type');
+                        const eventPriority = item.getAttribute('data-priority');
+                        
+                        // Check search term match
+                        const searchMatch = searchTerm === '' || 
+                                          title.includes(searchTerm) || 
+                                          description.includes(searchTerm) || 
+                                          location.includes(searchTerm);
+                        
+                        // Check type filter match
+                        const typeMatch = selectedType === 'all' || eventType === selectedType;
+                        
+                        // Check priority filter match
+                        const priorityMatch = selectedPriority === 'all' || eventPriority === selectedPriority;
+                        
+                        // Combined match check
+                        const matches = searchMatch && typeMatch && priorityMatch;
+                        
+                        item.style.display = matches ? '' : 'none';
+                        if (matches) visibleItemsCount++;
+                    });
+                    
+                    // Hide the entire date group if no items are visible
+                    group.style.display = visibleItemsCount > 0 ? '' : 'none';
+                });
+            }
+            
+            // Client-side search functionality
+            if (searchInput) {
+                searchInput.addEventListener('input', filterEvents);
+            }
+            
+            // Client-side filter functionality
+            if (typeFilter) {
+                typeFilter.addEventListener('change', filterEvents);
+            }
+            
+            if (priorityFilter) {
+                priorityFilter.addEventListener('change', filterEvents);
+            }
+            
+            // Highlight search terms in the results (optional enhancement)
+            function highlightText(text, searchTerm) {
+                if (!searchTerm) return text;
+                
+                const regex = new RegExp(`(${searchTerm})`, 'gi');
+                return text.replace(regex, '<mark class="bg-yellow-200">$1</mark>');
+            }
+        });
+    </script>
+</body>
+</html>

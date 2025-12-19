@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Publisher Dashboard - NSK</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto p-6">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Content Publisher Dashboard</h1>
+                    <p class="text-gray-600">Welcome, {{ user.get_full_name }} (Content Publisher)</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="{% url 'content_create' %}" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-150">
+                        <i class="fas fa-plus mr-2"></i>Create Content
+                    </a>
+                    <a href="{% url 'logout' %}" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-150">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-lg">
+                        <i class="fas fa-file-alt text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">Total Content</p>
+                        <p class="text-2xl font-bold text-gray-800">{{ total_content }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-green-100 rounded-lg">
+                        <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">Published</p>
+                        <p class="text-2xl font-bold text-gray-800">{{ published_content }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-yellow-100 rounded-lg">
+                        <i class="fas fa-edit text-yellow-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">Drafts</p>
+                        <p class="text-2xl font-bold text-gray-800">{{ draft_content }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <a href="{% url 'content_create' %}?type=news" class="bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg p-6 text-center transition duration-150">
+                <i class="fas fa-newspaper text-2xl mb-2"></i>
+                <h3 class="font-semibold">Create News</h3>
+            </a>
+            
+            <a href="{% url 'content_create' %}?type=announcement" class="bg-purple-500 hover:bg-purple-600 text-white rounded-lg p-6 text-center transition duration-150">
+                <i class="fas fa-bullhorn text-2xl mb-2"></i>
+                <h3 class="font-semibold">Create Announcement</h3>
+            </a>
+            
+            <a href="{% url 'content_list' %}" class="bg-blue-500 hover:bg-blue-600 text-white rounded-lg p-6 text-center transition duration-150">
+                <i class="fas fa-list text-2xl mb-2"></i>
+                <h3 class="font-semibold">Manage Content</h3>
+            </a>
+            
+            <a href="{% url 'category_manage' %}" class="bg-green-500 hover:bg-green-600 text-white rounded-lg p-6 text-center transition duration-150">
+                <i class="fas fa-tags text-2xl mb-2"></i>
+                <h3 class="font-semibold">Manage Categories</h3>
+            </a>
+        </div>
+
+        <!-- Recent Content -->
+        <div class="bg-white rounded-lg shadow-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-800">Recent Content</h2>
+            </div>
+            
+            <div class="p-6">
+                {% if recent_content %}
+                <div class="space-y-4">
+                    {% for content in recent_content %}
+                    <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                        <div>
+                            <h3 class="font-semibold text-gray-800">{{ content.title }}</h3>
+                            <p class="text-sm text-gray-600">
+                                {{ content.get_content_type_display }} • 
+                                <span class="{% if content.status == 'published' %}text-green-600{% elif content.status == 'draft' %}text-yellow-600{% else %}text-gray-600{% endif %}">
+                                    {{ content.get_status_display }}
+                                </span> • 
+                                {{ content.created_at|date:"M d, Y" }}
+                            </p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <a href="{% url 'content_edit' content.id %}" class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if content.status == 'draft' %}
+                            <form method="POST" action="{% url 'content_publish' content.id %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-green-600 hover:text-green-800" title="Publish">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-500 text-center py-4">No content created yet. <a href="{% url 'content_create' %}" class="text-blue-600 hover:text-blue-800">Create your first content</a></p>
+                {% endif %}
+                
+                <div class="mt-4 text-center">
+                    <a href="{% url 'content_list' %}" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-150">
+                        View All Content
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

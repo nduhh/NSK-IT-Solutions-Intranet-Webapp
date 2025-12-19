@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Calendar - NSK HR Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --training-color: #3b82f6;
+            --meeting-color: #10b981;
+            --workshop-color: #8b5cf6;
+            --seminar-color: #f97316;
+            --holiday-color: #ef4444;
+            --celebration-color: #ec4899;
+            --interview-color: #6366f1;
+            --other-color: #6b7280;
+        }
+        
+        /* Calendar grid container */
+        .calendar-grid-container {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            position: relative;
+            min-height: 600px;
+        }
+        
+        .time-column {
+            width: 60px;
+            position: sticky;
+            left: 0;
+            background: white;
+            z-index: 20;
+        }
+        
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            min-width: 0;
+        }
+        
+        .day-column {
+            position: relative;
+            border-right: 1px solid #e5e7eb;
+        }
+        
+        .day-column:last-child {
+            border-right: none;
+        }
+        
+        .calendar-hour {
+            height: 60px;
+            position: relative;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .calendar-hour:hover {
+            background-color: #f9fafb;
+        }
+        
+        /* Event styles */
+        .calendar-event {
+            position: absolute;
+            left: 2px;
+            right: 2px;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.2s ease;
+            border-left-width: 4px;
+            box-sizing: border-box;
+        }
+        
+        .calendar-event:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        /* Event type colors */
+        .event-type-training { 
+            background-color: #dbeafe; 
+            border-color: var(--training-color); 
+            color: #1e40af; 
+        }
+        .event-type-meeting { 
+            background-color: #d1fae5; 
+            border-color: var(--meeting-color); 
+            color: #065f46; 
+        }
+        .event-type-workshop { 
+            background-color: #ede9fe; 
+            border-color: var(--workshop-color); 
+            color: #5b21b6; 
+        }
+        .event-type-seminar { 
+            background-color: #ffedd5; 
+            border-color: var(--seminar-color); 
+            color: #9a3412; 
+        }
+        .event-type-holiday { 
+            background-color: #fee2e2; 
+            border-color: var(--holiday-color); 
+            color: #991b1b; 
+        }
+        .event-type-celebration { 
+            background-color: #fce7f3; 
+            border-color: var(--celebration-color); 
+            color: #9d174d; 
+        }
+        .event-type-interview { 
+            background-color: #e0e7ff; 
+            border-color: var(--interview-color); 
+            color: #3730a3; 
+        }
+        .event-type-other { 
+            background-color: #f3f4f6; 
+            border-color: var(--other-color); 
+            color: #374151; 
+        }
+        
+        /* Current time line */
+        .current-time-line {
+            position: absolute;
+            height: 2px;
+            background-color: #ef4444;
+            z-index: 20;
+            pointer-events: none;
+        }
+        
+        .current-time-line::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: -3px;
+            width: 8px;
+            height: 8px;
+            background-color: #ef4444;
+            border-radius: 50%;
+        }
+        
+        /* Grid lines */
+        .grid-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .grid-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #e5e7eb;
+        }
+        
+        /* Mobile Navigation */
+        .mobile-day-selector {
+            display: none;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        
+        .mobile-day-selector::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .mobile-day-tab {
+            flex-shrink: 0;
+            padding: 12px 16px;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+        
+        .mobile-day-tab.active {
+            border-bottom-color: #3b82f6;
+            font-weight: 600;
+            color: #3b82f6;
+        }
+        
+        /* Responsive styles */
+        @media (max-width: 1024px) {
+            .calendar-grid-container {
+                min-height: 500px;
+            }
+            
+            .calendar-hour {
+                height: 50px;
+            }
+            
+            .time-column {
+                width: 50px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .calendar-grid-container {
+                grid-template-columns: 1fr;
+                min-height: 400px;
+            }
+            
+            .time-column {
+                display: none;
+            }
+            
+            .days-grid {
+                grid-template-columns: 1fr;
+                overflow-x: auto;
+            }
+            
+            .day-column {
+                display: none;
+                min-width: 100%;
+            }
+            
+            .day-column.active {
+                display: block;
+            }
+            
+            .mobile-day-selector {
+                display: flex;
+            }
+            
+            .mobile-header {
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .calendar-hour {
+                height: 45px;
+            }
+            
+            .calendar-event {
+                font-size: 11px;
+                padding: 6px;
+            }
+            
+            /* Adjust sidebar for mobile */
+            .sidebar-container {
+                order: 2;
+            }
+            
+            .main-calendar-container {
+                order: 1;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .calendar-hour {
+                height: 40px;
+            }
+            
+            .calendar-event {
+                font-size: 10px;
+                padding: 4px;
+            }
+            
+            .time-slot-mobile {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 8px;
+                border-bottom: 1px solid #e5e7eb;
+                height: 40px;
+            }
+            
+            /* Adjust modal for mobile */
+            #event-modal .p-6 {
+                padding: 1rem;
+            }
+            
+            #event-modal-content .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .calendar-hour {
+                height: 35px;
+            }
+            
+            .calendar-event {
+                font-size: 9px;
+                padding: 3px;
+            }
+            
+            .controls-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .view-buttons {
+                align-self: stretch;
+                display: flex;
+                justify-content: center;
+            }
+            
+            .view-buttons button {
+                flex: 1;
+                text-align: center;
+            }
+        }
+        
+        /* Touch-friendly improvements */
+        .touch-friendly-btn {
+            padding: 12px 16px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .touch-friendly-icon {
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- HEADER / NAVIGATION BAR -->
+    {% include 'includes/navbar.html' %}  
+
+    <!-- Main Content container mx-auto px-4 py-4 md:py-6-->
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 relative z-10">
+        <div class="flex flex-col lg:flex-row gap-4 md:gap-6">
+            <!-- Sidebar -->
+            <div class="lg:w-80 sidebar-container">
+                <!-- Mini Calendar -->
+                <div class="bg-white rounded-xl shadow p-4 md:p-5 mb-4 md:mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <button onclick="changeMiniMonth(-1)" class="touch-friendly-icon text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h2 id="mini-calendar-title" class="font-semibold text-base md:text-lg text-gray-800 text-center">March 2024</h2>
+                        <button onclick="changeMiniMonth(1)" class="touch-friendly-icon text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-7 text-center text-xs md:text-sm font-medium text-gray-500 mb-2">
+                        <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
+                    </div>
+                    
+                    <div id="mini-calendar-days" class="grid grid-cols-7 gap-1 text-xs md:text-sm"></div>
+                </div>
+                
+                <!-- Legend - Hidden on mobile, shown on tablet+ -->
+                <div class="hidden md:block bg-white rounded-xl shadow p-5 mb-6">
+                    <h3 class="font-semibold text-lg text-gray-800 mb-4">Event Types</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-blue-500"></div>
+                            <span class="text-sm">Training Session</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-green-500"></div>
+                            <span class="text-sm">Meeting</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-purple-500"></div>
+                            <span class="text-sm">Workshop</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-orange-500"></div>
+                            <span class="text-sm">Seminar</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-red-500"></div>
+                            <span class="text-sm">Company Holiday</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-pink-500"></div>
+                            <span class="text-sm">Celebration</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-indigo-500"></div>
+                            <span class="text-sm">Interview Session</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Today's Events -->
+                <div class="bg-white rounded-xl shadow p-4 md:p-5">
+                    <h3 class="font-semibold text-base md:text-lg text-gray-800 mb-3 md:mb-4">
+                        <i class="fas fa-calendar-day mr-2 text-blue-600"></i> Today's Events
+                    </h3>
+                    <div id="todays-events" class="space-y-2 md:space-y-3">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Calendar -->
+            <div class="flex-1 main-calendar-container">
+                <!-- Calendar Controls -->
+                <div class="bg-white rounded-xl shadow p-4 md:p-5 mb-3 md:mb-4">
+                    <div class="controls-container flex flex-col md:flex-row md:items-center justify-between">
+                        <div class="mobile-header flex items-center justify-between mb-3 md:mb-0">
+                            <h1 class="text-lg md:text-xl font-bold text-gray-800">Weekly Calendar</h1>
+                            <button onclick="toggleLegend()" class="md:hidden touch-friendly-icon text-gray-600">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center justify-between md:justify-start mb-4 md:mb-0">
+                            <div class="flex items-center">
+                                <button onclick="previousWeek()" class="touch-friendly-icon text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <h2 id="current-week-range" class="text-base md:text-xl font-bold text-gray-800 mx-3 md:mx-4 truncate text-center">
+                                    {{ week_days.0.full_date|date:"M d" }} - {{ week_days.4.full_date|date:"M d, Y" }}
+                                </h2>
+                                <button onclick="nextWeek()" class="touch-friendly-icon text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="view-buttons flex space-x-1 md:space-x-2">
+                            <button onclick="changeView('week')" class="flex-1 px-3 md:px-4 py-2 bg-blue-100 text-blue-700 rounded-lg font-medium text-sm md:text-base">
+                                <i class="fas fa-calendar-week md:mr-2"></i>
+                                <span class="hidden md:inline">Week</span>
+                            </button>
+{% comment %}
+                                <button onclick="changeView('month')" class="flex-1 px-3 md:px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium text-sm md:text-base">
+                                    <i class="fas fa-calendar-alt md:mr-2"></i>
+                                    <span class="hidden md:inline">Month</span>
+                                </button>
+{% endcomment %}
+                            <button onclick="changeView('list')" class="flex-1 px-3 md:px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium text-sm md:text-base">
+                                <i class="fas fa-list md:mr-2"></i>
+                                <span class="hidden md:inline">List</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mobile Day Selector -->
+                <div class="mobile-day-selector bg-white rounded-t-xl shadow mb-0">
+                    {% for day in week_days %}
+                    <div class="mobile-day-tab {% if forloop.first %}active{% endif %}" 
+                         data-day-index="{{ forloop.counter0 }}"
+                         onclick="switchMobileDay({{ forloop.counter0 }})">
+                        <div class="text-xs text-gray-500">{{ day.name }}</div>
+                        <div class="font-bold">{{ day.date }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Calendar Grid -->
+                <div class="bg-white rounded-b-xl shadow overflow-hidden">
+                    <!-- Desktop Days Header (Hidden on mobile) -->
+                    <div class="hidden md:grid grid-cols-5 border-b border-gray-200">
+                        {% for day in week_days %}
+                        <div class="text-center py-3 font-medium text-gray-700">
+                            <div>{{ day.name }}</div>
+                            <div class="text-xl font-bold text-gray-800 day-date" data-day-index="{{ forloop.counter0 }}">
+                                {{ day.date }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Calendar Grid Container -->
+                    <div class="calendar-grid-container" id="calendar-grid">
+                        <!-- Time Labels Column -->
+                        <div class="time-column border-r border-gray-200 bg-white">
+                            <div class="time-labels"></div>
+                        </div>
+                        
+                        <!-- Days Grid -->
+                        <div class="days-grid">
+                            {% for i in "01234"|make_list %}
+                            <div id="day-{{ i }}" class="day-column {% if forloop.first %}active{% endif %}" 
+                                 data-day-index="{{ i }}">
+                                <!-- Time slots will be generated by JavaScript -->
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Grid Lines -->
+                        <div id="grid-lines" class="grid-lines"></div>
+                        
+                        <!-- Current Time Line -->
+                        <div id="current-time-line" class="current-time-line hidden"></div>
+                        
+                        <!-- Loading Overlay -->
+                        <div id="loading-overlay" class="absolute inset-0 bg-white bg-opacity-70 flex items-center justify-center hidden z-30">
+                            <div class="text-center">
+                                <i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i>
+                                <p class="mt-2 text-gray-600">Loading events...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mobile Legend (Collapsible) -->
+                <div id="mobile-legend" class="bg-white rounded-xl shadow p-4 mt-4 hidden">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-semibold text-gray-800">Event Types</h3>
+                        <button onclick="toggleLegend()" class="touch-friendly-icon text-gray-600">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-blue-500"></div>
+                            <span class="text-sm">Training</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-green-500"></div>
+                            <span class="text-sm">Meeting</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-purple-500"></div>
+                            <span class="text-sm">Workshop</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-orange-500"></div>
+                            <span class="text-sm">Seminar</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-red-500"></div>
+                            <span class="text-sm">Holiday</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2 bg-pink-500"></div>
+                            <span class="text-sm">Celebration</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Event Details Modal -->
+    <div id="event-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 overflow-y-auto py-4">
+        <div class="flex items-start justify-center min-h-screen p-2 md:p-4">
+            <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl my-4 md:my-auto">
+                <div id="event-modal-content" class="p-4 md:p-6">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FOOTER -->
+    {% include 'includes/footer.html' %}
+    
+    <script>
+        // Global variables
+        let currentWeekStart = new Date("{{ week_days.0.full_date|date:'Y-m-d' }}");
+        let events = [];
+        let timeSlotHeight = 60;
+        let startHour = 6;
+        let endHour = 19;
+        let dayElements = [];
+        let currentMobileDay = 0;
+        let isMobile = window.innerWidth < 768;
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            detectMobile();
+            initializeMiniCalendar();
+            initializeCalendarGrid();
+            loadEvents();
+            updateCurrentTimeLine();
+            setInterval(updateCurrentTimeLine, 60000); // Update every minute
+            
+            // Close modal when clicking outside
+            document.getElementById('event-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeEventModal();
+                }
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeEventModal();
+                if (e.key === 'ArrowLeft') previousWeek();
+                if (e.key === 'ArrowRight') nextWeek();
+                if (e.key === 't' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    goToToday();
+                }
+                if (isMobile && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                    e.preventDefault();
+                    const newDay = e.key === 'ArrowLeft' ? 
+                        Math.max(0, currentMobileDay - 1) : 
+                        Math.min(4, currentMobileDay + 1);
+                    switchMobileDay(newDay);
+                }
+            });
+            
+            // Handle window resize
+            window.addEventListener('resize', debounce(function() {
+                detectMobile();
+                adjustForMobile();
+                renderEvents();
+                updateCurrentTimeLine();
+            }, 250));
+            
+            // Touch events for mobile swiping
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            const calendarGrid = document.getElementById('calendar-grid');
+            calendarGrid.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            }, false);
+            
+            calendarGrid.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, false);
+        });
+        
+        function detectMobile() {
+            isMobile = window.innerWidth < 768;
+            timeSlotHeight = isMobile ? 45 : window.innerWidth < 1024 ? 50 : 60;
+        }
+        
+        function adjustForMobile() {
+            if (isMobile) {
+                // Adjust time range for mobile
+                startHour = 7;
+                endHour = 20;
+            } else {
+                startHour = 6;
+                endHour = 20;
+            }
+        }
+        
+        function initializeMiniCalendar() {
+            updateMiniCalendar();
+        }
+        
+        function updateMiniCalendar() {
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            
+            const date = new Date();
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            
+            document.getElementById('mini-calendar-title').textContent = 
+                `${monthNames[month]} ${year}`;
+            
+            // Simple mini calendar - you can expand this as needed
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let html = '';
+            
+            for (let i = 1; i <= daysInMonth; i++) {
+                const isToday = i === date.getDate() && month === date.getMonth();
+                html += `<div class="text-center p-1 md:p-2 ${isToday ? 'bg-blue-600 text-white rounded-lg' : 'hover:bg-gray-100 rounded-lg'}">
+                            ${i}
+                         </div>`;
+            }
+            
+            document.getElementById('mini-calendar-days').innerHTML = html;
+        }
+        
+        function initializeCalendarGrid() {
+            // Cache day elements
+            for (let i = 0; i < 5; i++) {
+                dayElements[i] = document.getElementById(`day-${i}`);
+            }
+            
+            // Adjust for mobile
+            adjustForMobile();
+            
+            // Generate time labels
+            generateTimeLabels();
+            
+            // Generate time slots for each day
+            generateTimeSlots();
+            
+            // Generate grid lines
+            generateGridLines();
+        }
+        
+        function generateTimeLabels() {
+            const timeLabelsContainer = document.querySelector('.time-labels');
+            if (!isMobile) {
+                let html = '';
+                
+                for (let hour = startHour; hour <= endHour; hour++) {
+                    const timeLabel = `${(hour-1).toString().padStart(2, '0')}:00`;
+                    
+                    html += `<div class="calendar-hour flex items-end justify-end pr-2 pb-1 text-xs text-gray-500" 
+                               style="height: ${timeSlotHeight}px;font-size:11px">
+                                ${timeLabel}
+                             </div>`;
+                }
+                
+                timeLabelsContainer.innerHTML = html;
+            } else {
+                timeLabelsContainer.innerHTML = '';
+            }
+        }
+        
+        function generateTimeSlots() {
+            // Clear existing slots
+            dayElements.forEach(dayElement => {
+                dayElement.innerHTML = '';
+            });
+            
+            // Generate time slots for each day
+            for (let day = 0; day < 5; day++) {
+                const dayElement = dayElements[day];
+                let html = '';
+                
+                if (isMobile) {
+                    // Mobile layout with time labels on the left
+                    for (let hour = startHour; hour <= endHour; hour++) {
+                        const timeLabel = `${(hour-2).toString().padStart(2, '0')}:00`;
+                        
+                        html += `<div class="time-slot-mobile" data-hour="${hour}" style="height: ${timeSlotHeight}px;">
+                                    <span class="text-xs text-gray-500">${timeLabel}</span>
+                                    <div class="event-slot" data-day="${day}" data-hour="${hour}"></div>
+                                </div>`;
+                    }
+                } else {
+                    // Desktop layout
+                    for (let hour = startHour; hour <= endHour; hour++) {
+                        html += `<div class="calendar-hour" 
+                                     data-day="${day}" 
+                                     data-hour="${hour}"
+                                     style="height: ${timeSlotHeight}px;"></div>`;
+                    }
+                }
+                
+                dayElement.innerHTML = html;
+            }
+        }
+        
+        function generateGridLines() {
+            if (isMobile) return;
+            
+            const gridLinesContainer = document.getElementById('grid-lines');
+            gridLinesContainer.innerHTML = '';
+            
+            const totalHours = endHour - startHour;
+            
+            for (let i = 0; i <= totalHours; i++) {
+                const line = document.createElement('div');
+                line.className = 'grid-line';
+                line.style.top = `${i * timeSlotHeight}px`;
+                gridLinesContainer.appendChild(line);
+            }
+        }
+        
+        async function loadEvents() {
+            showLoading(true);
+            try {
+                const startDate = formatDate(currentWeekStart);
+                const endDate = new Date(currentWeekStart);
+                endDate.setDate(endDate.getDate() + 7);
+                const endDateStr = formatDate(endDate);
+                
+                const response = await fetch(`{% url 'get_events_json' %}?start=${startDate}&end=${endDateStr}`);
+                
+                if (!response.ok) throw new Error('Failed to load events');
+                
+                events = await response.json();
+                renderEvents();
+                updateTodayEvents();
+                
+            } catch (error) {
+                console.error('Error loading events:', error);
+                showNotification('Failed to load events', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function renderEvents() {
+            // Clear existing events
+            document.querySelectorAll('.calendar-event').forEach(el => el.remove());
+            
+            // Color mapping for event types
+            const eventTypeClasses = {
+                'training': 'event-type-training',
+                'meeting': 'event-type-meeting',
+                'workshop': 'event-type-workshop',
+                'seminar': 'event-type-seminar',
+                'holiday': 'event-type-holiday',
+                'celebration': 'event-type-celebration',
+                'interview': 'event-type-interview',
+                'other': 'event-type-other'
+            };
+            
+            events.forEach(event => {
+                try {
+                    const eventStart = new Date(event.start);
+                    const eventEnd = new Date(event.end);
+                    
+                    // Calculate which day (0 = Monday, 4 = Friday)
+                    const dayOfWeek = (eventStart.getDay() + 6) % 7;
+                    if (dayOfWeek > 4) return;
+                    
+                    // Calculate position in minutes from start of day (6:00 AM or 8:00 AM)
+                    const startMinutes = (eventStart.getHours() - startHour) * 60 + eventStart.getMinutes();
+                    const endMinutes = (eventEnd.getHours() - startHour) * 60 + eventEnd.getMinutes();
+                    
+                    // Convert minutes to pixels
+                    const top = (startMinutes / 60) * timeSlotHeight;
+                    const height = ((endMinutes - startMinutes) / 60) * timeSlotHeight;
+                    
+                    // Ensure minimum height for visibility
+                    const minHeight = isMobile ? 25 : 30;
+                    const finalHeight = Math.max(height, minHeight);
+                    
+                    // Get event type class
+                    const eventClass = eventTypeClasses[event.event_type] || 'event-type-other';
+                    
+                    // Create event element
+                    const eventElement = document.createElement('div');
+                    eventElement.className = `calendar-event ${eventClass}`;
+                    eventElement.style.top = `${top}px`;
+                    eventElement.style.height = `${finalHeight}px`;
+                    
+                    if (isMobile) {
+                        eventElement.innerHTML = `
+                            <div class="font-semibold truncate">${event.title}</div>
+                            <div class="text-xs opacity-75">${event.start.substring(11, 16)}</div>
+                        `;
+                    } else {
+                        eventElement.innerHTML = `
+                            <div class="font-semibold truncate">${event.title}</div>
+                            <div class="text-xs opacity-75">${event.start.substring(11, 16)} - ${event.end.substring(11, 16)}</div>
+                            ${event.location ? `<div class="text-xs truncate mt-1"><i class="fas fa-map-marker-alt mr-1"></i>${event.location}</div>` : ''}
+                        `;
+                    }
+                    
+                    eventElement.addEventListener('click', () => showEventDetails(event.id));
+                    
+                    // Append to the correct day column
+                    const dayColumn = document.getElementById(`day-${dayOfWeek}`);
+                    if (dayColumn) {
+                        if (isMobile) {
+                            const eventSlot = dayColumn.querySelector(`[data-hour="${eventStart.getHours()}"] .event-slot`);
+                            if (eventSlot) {
+                                eventSlot.appendChild(eventElement);
+                            }
+                        } else {
+                            dayColumn.appendChild(eventElement);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error rendering event:', error, event);
+                }
+            });
+        }
+        
+        async function showEventDetails(eventId) {
+            try {
+                const response = await fetch(`{% url 'event_details_json' 0 %}`.replace('0', eventId));
+                
+                if (!response.ok) throw new Error('Failed to load event details');
+                
+                const event = await response.json();
+                
+                // Format the date and time nicely
+                const eventDate = new Date(event.start);
+                const dateTimeString = eventDate.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }) + ' at ' + eventDate.toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                });
+                
+                const modalContent = `
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold text-gray-800">${event.title}</h3>
+                                <div class="flex flex-wrap items-center mt-2 gap-2">
+                                    <span class="px-3 py-1 rounded-full text-sm ${getEventTypeBadgeColor(event.event_type)}">
+                                        ${event.event_type.charAt(0).toUpperCase() + event.event_type.slice(1)}
+                                    </span>
+                                    ${event.priority ? `<span class="px-3 py-1 rounded-full text-sm ${getPriorityBadgeColor(event.priority)}">
+                                        ${event.priority.charAt(0).toUpperCase() + event.priority.slice(1)}
+                                    </span>` : ''}
+                                </div>
+                            </div>
+                            <button onclick="closeEventModal()" class="touch-friendly-icon text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="space-y-3">
+                                <div class="flex items-start">
+                                    <i class="fas fa-clock text-gray-400 w-6 mt-1"></i>
+                                    <div class="ml-3">
+                                        <div class="font-medium">Date & Time</div>
+                                        <div class="text-gray-600">${dateTimeString}</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <i class="fas fa-map-marker-alt text-gray-400 w-6 mt-1"></i>
+                                    <div class="ml-3">
+                                        <div class="font-medium">Location</div>
+                                        <div class="text-gray-600">${event.location || 'No location specified'}</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <i class="fas fa-user text-gray-400 w-6 mt-1"></i>
+                                    <div class="ml-3">
+                                        <div class="font-medium">Organizer</div>
+                                        <div class="text-gray-600">${event.organizer || 'Not specified'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                <div class="flex items-start">
+                                    <i class="fas fa-users text-gray-400 w-6 mt-1"></i>
+                                    <div class="ml-3">
+                                        <div class="font-medium">Attendees</div>
+                                        <div class="text-gray-600">${event.attendees || 'No attendees listed'}</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <i class="fas fa-hourglass-half text-gray-400 w-6 mt-1"></i>
+                                    <div class="ml-3">
+                                        <div class="font-medium">Duration</div>
+                                        <div class="text-gray-600">${event.duration || 'Not specified'}</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <i class="fas fa-info-circle text-gray-400 w-6 mt-1"></i>
+                                    <div class="ml-3">
+                                        <div class="font-medium">Status</div>
+                                        <div class="text-gray-600">${event.status || 'Not specified'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-2">Description</h4>
+                            <div class="bg-gray-50 p-3 md:p-4 rounded-lg">
+                                <p class="text-gray-600 whitespace-pre-wrap">${event.description || 'No description provided.'}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-gray-200 text-sm text-gray-500 space-y-1">
+                            ${event.created_at ? `<div>Created: ${event.created_at}</div>` : ''}
+                            ${event.updated_at ? `<div>Last updated: ${event.updated_at}</div>` : ''}
+                        </div>
+                        
+                        <div class="flex justify-end space-x-3 pt-4">
+                            <button onclick="closeEventModal()" class="touch-friendly-btn px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium">
+                                Close
+                            </button>
+                            <button onclick="editEvent(${event.id})" class="touch-friendly-btn px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                                <i class="fas fa-edit mr-2"></i>Edit
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('event-modal-content').innerHTML = modalContent;
+                document.getElementById('event-modal').classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error loading event details:', error);
+                showNotification('Failed to load event details', 'error');
+            }
+        }
+        
+        function closeEventModal() {
+            document.getElementById('event-modal').classList.add('hidden');
+        }
+        
+        function updateTodayEvents() {
+            const today = new Date().toDateString();
+            const todaysEvents = events.filter(event => 
+                new Date(event.start).toDateString() === today
+            );
+            
+            const container = document.getElementById('todays-events');
+            
+            if (todaysEvents.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">No events scheduled for today</p>';
+            } else {
+                let html = '';
+                todaysEvents.forEach(event => {
+                    const eventTime = new Date(event.start);
+                    const timeString = eventTime.toLocaleTimeString('en-US', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true
+                    });
+                    
+                    html += `
+                        <div class="border-l-4 ${getEventTypeBorderColor(event.event_type)} pl-3 py-2 cursor-pointer hover:bg-gray-50 rounded transition" 
+                             onclick="showEventDetails(${event.id})">
+                            <div class="font-medium text-sm truncate">${event.title}</div>
+                            <div class="text-xs text-gray-600 flex items-center">
+                                <i class="fas fa-clock mr-1"></i>${event.start.substring(11, 16)} - ${event.end.substring(11, 16)}
+                                ${event.location ? `<span class="ml-2"><i class="fas fa-map-marker-alt mr-1"></i>${event.location}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }
+        }
+        
+        function updateCurrentTimeLine() {
+            if (isMobile) return;
+            
+            const now = new Date();
+            const dayOfWeek = (now.getDay() + 6) % 7;
+            
+            // Only show for Monday-Friday and within calendar hours
+            if (dayOfWeek > 4 || now.getHours() < startHour || now.getHours() >= endHour) {
+                document.getElementById('current-time-line').classList.add('hidden');
+                return;
+            }
+            
+            // Calculate position
+            const currentMinutes = (now.getHours() - startHour) * 60 + now.getMinutes();
+            const position = (currentMinutes / 60) * timeSlotHeight;
+            
+            const line = document.getElementById('current-time-line');
+            line.style.top = `${position}px`;
+            
+            // Position horizontally in the correct day column
+            const dayColumn = document.getElementById(`day-${dayOfWeek}`);
+            if (dayColumn) {
+                const columnRect = dayColumn.getBoundingClientRect();
+                const gridRect = document.getElementById('calendar-grid').getBoundingClientRect();
+                line.style.left = `${columnRect.left - gridRect.left}px`;
+                line.style.width = `${columnRect.width}px`;
+                line.classList.remove('hidden');
+            }
+        }
+        
+        function showLoading(show) {
+            const overlay = document.getElementById('loading-overlay');
+            if (show) {
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+        
+        // Mobile-specific functions
+        function switchMobileDay(dayIndex) {
+            currentMobileDay = dayIndex;
+            
+            // Update active tab
+            document.querySelectorAll('.mobile-day-tab').forEach((tab, index) => {
+                if (index === dayIndex) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Show selected day column
+            document.querySelectorAll('.day-column').forEach((column, index) => {
+                if (index === dayIndex) {
+                    column.classList.add('active');
+                } else {
+                    column.classList.remove('active');
+                }
+            });
+        }
+        
+        function handleSwipe() {
+            if (!isMobile) return;
+            
+            const minSwipeDistance = 50;
+            const swipeDistance = touchEndX - touchStartX;
+            
+            if (Math.abs(swipeDistance) > minSwipeDistance) {
+                if (swipeDistance > 0 && currentMobileDay > 0) {
+                    // Swipe right - go to previous day
+                    switchMobileDay(currentMobileDay - 1);
+                } else if (swipeDistance < 0 && currentMobileDay < 4) {
+                    // Swipe left - go to next day
+                    switchMobileDay(currentMobileDay + 1);
+                }
+            }
+        }
+        
+        function toggleLegend() {
+            const legend = document.getElementById('mobile-legend');
+            legend.classList.toggle('hidden');
+        }
+        
+        // Navigation functions
+        function previousWeek() {
+            currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+            updateWeekDisplay();
+            loadEvents();
+            if (isMobile) switchMobileDay(0);
+        }
+        
+        function nextWeek() {
+            currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+            updateWeekDisplay();
+            loadEvents();
+            if (isMobile) switchMobileDay(0);
+        }
+        
+        function goToToday() {
+            const today = new Date();
+            currentWeekStart = new Date(today);
+            currentWeekStart.setDate(currentWeekStart.getDate() - currentWeekStart.getDay() + 1); // Get Monday
+            updateWeekDisplay();
+            loadEvents();
+            if (isMobile) switchMobileDay(0);
+            showNotification('Navigated to current week', 'info');
+        }
+        
+        function updateWeekDisplay() {
+            const monday = new Date(currentWeekStart);
+            const friday = new Date(monday);
+            friday.setDate(monday.getDate() + 4);
+            
+            const options = { month: 'short', day: 'numeric' };
+            const weekRange = `${monday.toLocaleDateString('en-US', options)} - ${friday.toLocaleDateString('en-US', options)}, ${friday.getFullYear()}`;
+            document.getElementById('current-week-range').textContent = weekRange;
+            
+            // Update day dates
+            for (let i = 0; i < 5; i++) {
+                const dayDate = new Date(monday);
+                dayDate.setDate(monday.getDate() + i);
+                const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+                const mobileTab = document.querySelector(`.mobile-day-tab[data-day-index="${i}"]`);
+                if (mobileTab) {
+                    mobileTab.querySelector('div:nth-child(2)').textContent = dayDate.getDate();
+                }
+                document.querySelector(`.day-date[data-day-index="${i}"]`).textContent = dayDate.getDate();
+            }
+        }
+        
+        function changeMiniMonth(offset) {
+            showNotification('Mini calendar navigation coming soon', 'info');
+        }
+        
+        function changeView(view) {
+            if (view === 'list') {
+                window.location.href = "{% url 'event_list' %}";
+            } else {
+                showNotification(`${view} view coming soon`, 'info');
+            }
+        }
+        
+        function editEvent(eventId) {
+            window.location.href = `/events/${eventId}/edit/`;
+        }
+        
+        // Helper functions
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+        
+        function formatTime(dateTime) {
+            const date = new Date(dateTime);
+            return date.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+        
+        function getEventTypeBorderColor(type) {
+            const colorMap = {
+                'training': 'border-blue-500',
+                'meeting': 'border-green-500',
+                'workshop': 'border-purple-500',
+                'seminar': 'border-orange-500',
+                'holiday': 'border-red-500',
+                'celebration': 'border-pink-500',
+                'interview': 'border-indigo-500',
+                'other': 'border-gray-500',
+            };
+            return colorMap[type] || 'border-gray-500';
+        }
+        
+        function getEventTypeBadgeColor(type) {
+            const colorMap = {
+                'training': 'bg-blue-100 text-blue-800',
+                'meeting': 'bg-green-100 text-green-800',
+                'workshop': 'bg-purple-100 text-purple-800',
+                'seminar': 'bg-orange-100 text-orange-800',
+                'holiday': 'bg-red-100 text-red-800',
+                'celebration': 'bg-pink-100 text-pink-800',
+                'interview': 'bg-indigo-100 text-indigo-800',
+                'other': 'bg-gray-100 text-gray-800',
+            };
+            return colorMap[type] || 'bg-gray-100 text-gray-800';
+        }
+        
+        function getPriorityBadgeColor(priority) {
+            const colorMap = {
+                'low': 'bg-gray-100 text-gray-800',
+                'medium': 'bg-yellow-100 text-yellow-800',
+                'high': 'bg-orange-100 text-orange-800',
+                'critical': 'bg-red-100 text-red-800',
+            };
+            return colorMap[priority] || 'bg-gray-100 text-gray-800';
+        }
+        
+        function showNotification(message, type) {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            const notification = document.createElement('div');
+            notification.className = `notification fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white font-medium z-50 ${
+                type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+            }`;
+            notification.textContent = message;
+            notification.style.animation = 'fadeIn 0.3s ease-out';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes fadeOut {
+                from { opacity: 1; transform: translateY(0); }
+                to { opacity: 0; transform: translateY(-10px); }
+            }
+            
+            .fa-spin {
+                animation: spin 1s linear infinite;
+            }
+            
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+            
+            /* Mobile optimization for better touch */
+            @media (max-width: 768px) {
+                .calendar-event {
+                    touch-action: manipulation;
+                }
+                
+                .mobile-day-tab {
+                    cursor: pointer;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

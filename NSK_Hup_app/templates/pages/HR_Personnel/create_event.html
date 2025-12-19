@@ -1,0 +1,304 @@
+<!-- create_event.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | NSK Hup App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .form-input-enhanced {
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-input-enhanced:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .required-indicator {
+            color: #d84545;
+        }
+        
+        .btn-primary {
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+        
+        /* Compact styles */
+        .compact-input {
+            padding-top: 0.5rem !important;
+            padding-bottom: 0.5rem !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto py-6 px-4">
+        <div class="max-w-2xl mx-auto bg-white rounded-lg card-shadow overflow-hidden">
+            <!-- Header Section -->
+            <div class="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800 tracking-tight">
+                            <i class="fas fa-calendar-plus text-blue-600 mr-3"></i>{{ title }}
+                        </h1>
+                        <p class="text-gray-600 mt-1 text-sm">
+                            Fill in the details below to {% if event %}update{% else %}create{% endif %} your event
+                        </p>
+                    </div>
+                    <div class="hidden md:block">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            All fields marked with <span class="required-indicator mx-1">*</span> are required
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{% url 'view_full_calendar' %}" class="back-link text-blue-600 hover:text-blue-800 font-medium">
+                        <i class="fas fa-arrow-left mr-2"></i> Back to Calendar
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Messages (Compact) -->
+            {% if messages %}
+            <div class="px-6 py-3 bg-blue-50 border-b border-blue-100">
+                {% for message in messages %}
+                <div class="flex items-center text-sm {% if message.tags == 'error' %}text-red-700{% else %}text-blue-700{% endif %}">
+                    <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %} mr-2"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Form -->
+            <form method="POST" class="px-6 py-5">
+                {% csrf_token %}
+                <div class="space-y-5">
+                    <!-- Basic Info Section -->
+                    {% for field in form %}
+                        {% if field.name != 'start_date' and field.name != 'start_time' and field.name != 'end_date' and field.name != 'end_time' %}
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                    <span class="required-indicator ml-0.5">*</span>
+                                    {% endif %}
+                                </label>
+                                {% if field.help_text %}
+                                <span class="text-xs text-gray-500">{{ field.help_text }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mt-1">
+                                {{ field }}
+                            </div>
+                            
+                            {% if field.errors %}
+                            <div class="mt-1 flex items-center">
+                                <i class="fas fa-exclamation-circle text-red-500 text-xs mr-1"></i>
+                                <p class="text-xs text-red-600">{{ field.errors.0 }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <!-- Date/Time Section -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-medium text-gray-700 border-b pb-2">Event Timing</h3>
+                        
+                        <!-- Start Date & Time Row -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Start Date -->
+                            <div>
+                                {% with start_date_field=form.start_date %}
+                                <label for="{{ start_date_field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1.5">
+                                    {{ start_date_field.label }}
+                                    {% if start_date_field.field.required %}
+                                    <span class="required-indicator ml-0.5">*</span>
+                                    {% endif %}
+                                </label>
+                                <div class="relative">
+                                    {{ start_date_field }}
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                        <i class="fas fa-calendar text-gray-400"></i>
+                                    </div>
+                                </div>
+                                {% if start_date_field.errors %}
+                                <div class="mt-1 flex items-center">
+                                    <i class="fas fa-exclamation-circle text-red-500 text-xs mr-1"></i>
+                                    <p class="text-xs text-red-600">{{ start_date_field.errors.0 }}</p>
+                                </div>
+                                {% endif %}
+                                {% endwith %}
+                            </div>
+                            
+                            <!-- Start Time -->
+                            <div>
+                                {% with start_time_field=form.start_time %}
+                                <label for="{{ start_time_field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1.5">
+                                    {{ start_time_field.label }}
+                                    {% if start_time_field.field.required %}
+                                    <span class="required-indicator ml-0.5">*</span>
+                                    {% endif %}
+                                </label>
+                                <div class="relative">
+                                    {{ start_time_field }}
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                        <i class="fas fa-clock text-gray-400"></i>
+                                    </div>
+                                </div>
+                                {% if start_time_field.errors %}
+                                <div class="mt-1 flex items-center">
+                                    <i class="fas fa-exclamation-circle text-red-500 text-xs mr-1"></i>
+                                    <p class="text-xs text-red-600">{{ start_time_field.errors.0 }}</p>
+                                </div>
+                                {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                        
+                        <!-- End Date & Time Row -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- End Date -->
+                            <div>
+                                {% with end_date_field=form.end_date %}
+                                <label for="{{ end_date_field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1.5">
+                                    {{ end_date_field.label }}
+                                    {% if end_date_field.field.required %}
+                                    <span class="required-indicator ml-0.5">*</span>
+                                    {% endif %}
+                                </label>
+                                <div class="relative">
+                                    {{ end_date_field }}
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                        <i class="fas fa-calendar text-gray-400"></i>
+                                    </div>
+                                </div>
+                                {% if end_date_field.errors %}
+                                <div class="mt-1 flex items-center">
+                                    <i class="fas fa-exclamation-circle text-red-500 text-xs mr-1"></i>
+                                    <p class="text-xs text-red-600">{{ end_date_field.errors.0 }}</p>
+                                </div>
+                                {% endif %}
+                                {% endwith %}
+                            </div>
+                            
+                            <!-- End Time -->
+                            <div>
+                                {% with end_time_field=form.end_time %}
+                                <label for="{{ end_time_field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1.5">
+                                    {{ end_time_field.label }}
+                                    {% if end_time_field.field.required %}
+                                    <span class="required-indicator ml-0.5">*</span>
+                                    {% endif %}
+                                </label>
+                                <div class="relative">
+                                    {{ end_time_field }}
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                        <i class="fas fa-clock text-gray-400"></i>
+                                    </div>
+                                </div>
+                                {% if end_time_field.errors %}
+                                <div class="mt-1 flex items-center">
+                                    <i class="fas fa-exclamation-circle text-red-500 text-xs mr-1"></i>
+                                    <p class="text-xs text-red-600">{{ end_time_field.errors.0 }}</p>
+                                </div>
+                                {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="pt-4 border-t border-gray-200">
+                        <div class="flex flex-col-reverse sm:flex-row justify-between items-center space-y-3 sm:space-y-0">
+                            <div class="text-center sm:text-left">
+                                <p class="text-xs text-gray-500">
+                                    <span class="required-indicator">*</span> Required field
+                                </p>
+                            </div>
+                            
+                            <div class="flex space-x-3 w-full sm:w-auto">
+                                <a href="{% url 'view_full_calendar' %}" class="btn-secondary flex-1 sm:flex-none px-4 py-2.5 border border-gray-300 rounded-md text-gray-700 text-sm font-medium hover:bg-gray-50 text-center">
+                                    Cancel
+                                </a>
+                                <button type="submit" class="btn-primary flex-1 sm:flex-none px-4 py-2.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700">
+                                    <i class="fas fa-calendar-plus mr-1.5"></i>
+                                    {% if event %}Update Event{% else %}Create Event{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add enhanced styling to all form inputs
+            const formInputs = document.querySelectorAll('input, textarea, select');
+            formInputs.forEach(input => {
+                input.classList.add('form-input-enhanced', 'compact-input', 'w-full', 'px-3', 'border', 'border-gray-300', 'rounded-md', 'focus:outline-none', 'focus:ring-1', 'focus:ring-blue-300', 'focus:border-blue-500');
+                
+                // Textarea specific
+                if (input.tagName === 'TEXTAREA') {
+                    input.classList.add('resize-y');
+                    // Set a more compact height
+                    input.style.minHeight = '80px';
+                    input.style.maxHeight = '120px';
+                }
+                
+                // Select specific
+                if (input.tagName === 'SELECT') {
+                    input.classList.add('appearance-none', 'bg-white');
+                }
+            });
+            
+            // Make date/time inputs more compact
+            const datetimeInputs = document.querySelectorAll('input[type="date"], input[type="time"]');
+            datetimeInputs.forEach(input => {
+                input.classList.add('pr-10');
+            });
+            
+            // Initialize any date/time pickers if needed
+            const today = new Date().toISOString().split('T')[0];
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                if (!input.value) {
+                    input.value = today;
+                }
+                input.min = today; // Prevent past dates
+            });
+            
+            // Set default time to next hour
+            const timeInputs = document.querySelectorAll('input[type="time"]');
+            timeInputs.forEach((input, index) => {
+                if (!input.value) {
+                    const now = new Date();
+                    now.setHours(now.getHours() + 1);
+                    const nextHour = now.getHours().toString().padStart(2, '0') + ':00';
+                    input.value = nextHour;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

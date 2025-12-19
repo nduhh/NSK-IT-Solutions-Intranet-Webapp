@@ -1,0 +1,778 @@
+<div class="flex-grow">
+    <div class="max-w-7xl mx-auto p-0 sm:p-4 lg:p-8 flex h-full min-h-[calc(100vh-200px)]">
+        <!-- LEFT PANEL: News List -->
+        <div id="newsList"
+             class="w-full lg:w-1/3 xl:w-1/4 h-full bg-white border-r lg:rounded-l-xl shadow-lg flex flex-col overflow-hidden 
+                    transition-all duration-300 ease-in-out md:block" 
+             style="max-height: 800px;">
+            
+            <!-- Header -->
+            <div class="p-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+                <h2 class="text-xl font-bold text-gray-800 mb-2">
+                    <span class="gradient-text">Latest News</span>
+                </h2>
+                <p class="text-sm text-gray-600">
+                    Stay updated with the latest happenings
+                </p>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="p-4 border-b border-gray-100">
+                <form id="searchForm" method="GET" action="{% url 'news_page' %}" class="space-y-3">
+                    <div class="relative">
+                        <input type="text" 
+                               id="newsSearchInput"
+                               name="search" 
+                               value="{{ search_query }}"
+                               placeholder="Search news..." 
+                               class="w-full py-2 px-4 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-red transition-all"
+                               autocomplete="off">
+                        <i class="fa-solid fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <div id="newsSearchLoading" class="absolute right-3 top-1/2 transform -translate-y-1/2 hidden">
+                            <div class="w-4 h-4 border-2 border-primary-red border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Tips -->
+                    <div id="searchTips" class="text-xs text-gray-500 bg-gray-50 p-2 rounded-lg hidden">
+                        <p class="font-medium mb-1">Search Tips:</p>
+                        <ul class="space-y-1">
+                            <li>• Search by title, content, or author</li>
+                            <li>• Use quotes for exact phrases</li>
+                            <li>• Multiple keywords will show more results</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Search Results Counter -->
+                    <div id="searchResultsCounter" class="text-xs text-gray-600 hidden">
+                        <span id="resultsCount">0</span> results found
+                    </div>
+                </form>
+            </div>
+
+            <!-- News List Container -->
+            <div id="newsListContainer" class="flex-grow overflow-y-auto custom-scrollbar">
+                {% if page_obj.object_list %}
+                    {% for news in page_obj.object_list %}
+                    <a href="?selected={{ news.id }}{% if search_query %}&search={{ search_query }}{% endif %}{% if page_obj.number > 1 %}&page={{ page_obj.number }}{% endif %}"
+                       class="news-item search-result block flex items-start p-4 border-b border-gray-100 cursor-pointer hover:bg-red-50 transition-colors {% if selected_news.id == news.id %}active{% endif %}"
+                       onclick="selectNews('{{ news.id }}', event)">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-red to-accent-orange flex items-center justify-center font-bold text-white text-lg flex-shrink-0 mr-3 relative">
+                            {{ news.author.first_name|first|upper }}
+                            <!-- RED DOT for unread news -->
+                            {% if not news.is_read_by_current_user %}
+                            <div class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-pulse"></div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow min-w-0">
+                            <div class="flex justify-between items-center mb-0.5">
+                                <span class="text-sm font-semibold text-gray-800 truncate {% if not news.is_read_by_current_user %}font-bold{% endif %}">
+                                    {{ news.title|truncatechars:30 }}
+                                </span>
+                                <span class="text-xs text-gray-500 flex-shrink-0 ml-2">
+                                    {{ news.published_date|date:"D" }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-600 truncate-2 leading-snug">
+                                {{ news.content|striptags|truncatewords:15 }}
+                            </p>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-xs text-gray-500">
+                                    <i class="fas fa-user mr-1"></i>{{ news.author.get_full_name|default:news.author.username|truncatechars:12 }}
+                                </span>
+                                {% if news.category %}
+                                <span class="text-xs px-2 py-1 bg-blue-100 text-blue-600 rounded-full">
+                                    {{ news.category.name|truncatechars:10 }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center p-8 text-gray-500 no-results">
+                        <i class="fas fa-newspaper text-4xl mb-4"></i>
+                        <p class="text-sm">No news found</p>
+                        {% if search_query %}
+                        <p class="text-xs mt-2">Try adjusting your search query</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Pagination (Mini) -->
+            {% if page_obj.has_other_pages %}
+            <div class="p-4 border-t border-gray-100">
+                <div class="flex justify-center items-center space-x-2">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if selected_news %}&selected={{ selected_news.id }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
+                       class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fas fa-chevron-left text-xs"></i>
+                    </a>
+                    {% endif %}
+                    
+                    <span class="text-sm text-gray-600">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                    
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if selected_news %}&selected={{ selected_news.id }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
+                       class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fas fa-chevron-right text-xs"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Stats Footer -->
+            <div class="bg-gradient-to-r from-primary-blue to-accent-teal text-white text-center p-4">
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                    <div class="bg-white/10 p-2 rounded">
+                        <p class="text-xs">Total</p>
+                        <p class="font-bold" id="totalNews">{{ total_news }}</p>
+                    </div>
+                    <div class="bg-white/10 p-2 rounded">
+                        <p class="text-xs">This Month</p>
+                        <p class="font-bold">{{ this_month_news }}</p>
+                    </div>
+                </div>
+                <p class="text-sm font-semibold mb-1">Stay Informed</p>
+                <p class="text-xs mt-1 leading-relaxed">
+                    Get the latest updates from NSK IT Solutions
+                </p>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: News Detail -->
+        <div id="newsDetail"
+             class="w-full lg:w-2/3 xl:w-3/4 h-full bg-white p-6 lg:p-10 lg:rounded-r-xl shadow-lg overflow-y-auto custom-scrollbar 
+                    {% if selected_news %}block{% else %}hidden md:block{% endif %}">
+            
+            <button id="backButton" onclick="showNewsList()" 
+                    class="lg:hidden p-2 mb-4 text-primary-red hover:bg-red-100 rounded-full transition-colors">
+                <i class="fas fa-arrow-left mr-1"></i> Back to List
+            </button>
+
+            <!-- News Content -->
+            {% if selected_news %}
+            <div class="max-w-4xl mx-auto">
+                <!-- Header -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            {% if selected_news.category %}
+                            <span class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-sm font-medium">
+                                {{ selected_news.category.name }}
+                            </span>
+                            {% endif %}
+                            <span class="ml-2 px-3 py-1 bg-green-100 text-green-600 rounded-full text-sm font-medium">
+                                <i class="fas fa-newspaper mr-1"></i>News
+                            </span>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            <i class="fas fa-clock mr-1"></i>
+                            {{ selected_news.published_date|date:"F d, Y g:i A" }}
+                        </div>
+                    </div>
+                    
+                    <h1 class="text-3xl font-bold text-gray-800 mb-4">{{ selected_news.title }}</h1>
+                    
+                    <div class="flex items-center text-gray-600 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-red to-accent-orange flex items-center justify-center mr-3">
+                            <span class="text-white font-bold">{{ selected_news.author.first_name|first|upper }}</span>
+                        </div>
+                        <div>
+                            <p class="font-medium">{{ selected_news.author.get_full_name|default:selected_news.author.username }}</p>
+                            <p class="text-sm text-gray-500">
+                                <i class="fas fa-calendar mr-1"></i>Published {{ selected_news.published_date|timesince }} ago
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Image -->
+                {% if selected_news.clean_url %}
+                <div class="mb-8">
+                    <div class="rounded-lg overflow-hidden border border-gray-200">
+                        <img src="{{ selected_news.clean_url }}" 
+                             alt="{{ selected_news.title }}" 
+                             class="w-full h-auto max-h-[400px] object-cover">
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Additional Images Gallery -->
+                {% if selected_news.images %}
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Gallery</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% for image in selected_news.images %}
+                        <div class="rounded-lg overflow-hidden border border-gray-200">
+                            <img src="{{ image.file.url|cut:"/NSK_Hup_app" }}" 
+                                 alt="{{ image.caption|default:selected_news.title }}" 
+                                 class="w-full h-48 object-cover">
+                                 
+                            {% if image.caption %}
+                            <div class="p-3 bg-gray-50">
+                                <p class="text-sm text-gray-600">{{ image.caption }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Content -->
+                <div class="prose max-w-none mb-8">
+                    <div class="text-gray-700 leading-relaxed whitespace-pre-line">
+                        {{ selected_news.content|safe }}
+                    </div>
+                </div>
+
+                <!-- Attachments -->
+                {% if selected_news.documents %}
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Attachments</h3>
+                    <div class="space-y-2">
+                        {% for document in selected_news.documents %}
+                        <a href="{{ document.file.url }}" 
+                           target="_blank"
+                           class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                                <i class="fas fa-file-pdf text-red-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-800">{{ document.file.name|slice:"15:"|default:"Document" }}</p>
+                                <p class="text-sm text-gray-500">
+                                    {% if document.caption %}{{ document.caption }} • {% endif %}
+                                    {{ document.file.size|filesizeformat }}
+                                </p>
+                            </div>
+                            <i class="fas fa-download text-gray-400"></i>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Related News -->
+                {% if related_news %}
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Related News</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% for related in related_news %}
+                        <a href="?selected={{ related.id }}{% if search_query %}&search={{ search_query }}{% endif %}"
+                           class="related-news-card bg-white border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all">
+                            {% if related.clean_url %}
+                            <img src="{{ related.clean_url }}" 
+                                 alt="{{ related.title }}" 
+                                 class="w-full h-32 object-cover rounded-md mb-3">
+                            {% endif %}
+                            <h4 class="font-semibold text-gray-800 hover:text-primary-red transition-colors">
+                                {{ related.title|truncatechars:50 }}
+                            </h4>
+                            <p class="text-sm text-gray-500 mt-1">
+                                {{ related.published_date|date:"M d, Y" }}
+                            </p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Actions -->
+                <div class="border-t border-gray-200 pt-6 mt-8">
+                    <div class="flex justify-between items-center">
+                        <button onclick="window.print()" 
+                                class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-print mr-2"></i>Print
+                        </button>
+                        <div class="flex space-x-2">
+                            <button onclick="shareNews()" 
+                                    class="px-4 py-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
+                                <i class="fas fa-share-alt mr-2"></i>Share
+                            </button>
+                            <a href="{% url 'news_page' %}" 
+                               onclick="loadPage('{% url 'news_page' %}'); return false;"
+                               class="px-4 py-2 bg-primary-red text-white rounded-lg hover:bg-red-600 transition-colors">
+                                <i class="fas fa-arrow-left mr-2"></i>Back to All News
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Default Content when no news selected -->
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center py-12">
+                    <div class="w-20 h-20 rounded-full bg-gradient-to-br from-primary-blue to-accent-teal flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-newspaper text-white text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Welcome to News</h2>
+                    <p class="text-gray-600 mb-6">Select a news article from the list to view its details</p>
+                    
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-md mx-auto">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-500">Total News</p>
+                            <p class="text-2xl font-bold text-gray-800">{{ total_news }}</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-500">This Month</p>
+                            <p class="text-2xl font-bold text-blue-600">{{ this_month_news }}</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-500">Categories</p>
+                            <p class="text-2xl font-bold text-purple-600">{{ categories_count }}</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-500">Authors</p>
+                            <p class="text-2xl font-bold text-green-600">{{ active_authors_count }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// News page specific JavaScript
+let newsSearchTimeout;
+let currentNewsSearchTerm = '{{ search_query|default:"" }}';
+let allNewsItems = [];
+
+// Initialize news page when loaded
+document.addEventListener('pageLoaded', function(e) {
+    if (e.detail.url.includes('news')) {
+        initNewsPage();
+    }
+});
+
+function initNewsPage() {
+    // Initialize news items
+    initNewsItems();
+    
+    // Initialize real-time search
+    initRealTimeSearch();
+    
+    // Initialize view based on screen size
+    initializeNewsView();
+    
+    // Handle mobile back button
+    const backButton = document.getElementById('backButton');
+    if (backButton) {
+        backButton.addEventListener('click', showNewsList);
+    }
+}
+
+// Initialize all news items on page load
+function initNewsItems() {
+    const newsListContainer = document.getElementById('newsListContainer');
+    if (newsListContainer) {
+        allNewsItems = Array.from(newsListContainer.querySelectorAll('.news-item'));
+    }
+}
+
+// Real-time search functionality
+function initRealTimeSearch() {
+    const searchInput = document.getElementById('newsSearchInput');
+    if (!searchInput) return;
+    
+    // Show search tips on focus
+    searchInput.addEventListener('focus', function() {
+        const searchTips = document.getElementById('searchTips');
+        if (searchTips) searchTips.classList.remove('hidden');
+    });
+    
+    searchInput.addEventListener('blur', function() {
+        setTimeout(() => {
+            const searchTips = document.getElementById('searchTips');
+            if (searchTips) searchTips.classList.add('hidden');
+        }, 200);
+    });
+    
+    // Real-time search as user types
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.trim();
+        
+        // Clear previous timeout
+        clearTimeout(newsSearchTimeout);
+        
+        // Hide search tips when typing
+        if (searchTerm.length > 0) {
+            const searchTips = document.getElementById('searchTips');
+            if (searchTips) searchTips.classList.add('hidden');
+        } else {
+            const searchTips = document.getElementById('searchTips');
+            if (searchTips) searchTips.classList.remove('hidden');
+        }
+        
+        // Immediately filter visible items on client side
+        filterNewsItems(searchTerm);
+        
+        // Show loading indicator for longer searches
+        const searchLoading = document.getElementById('newsSearchLoading');
+        if (searchLoading) {
+            if (searchTerm.length > 2) {
+                searchLoading.classList.remove('hidden');
+            } else {
+                searchLoading.classList.add('hidden');
+            }
+        }
+        
+        // Debounce search to avoid too many requests
+        newsSearchTimeout = setTimeout(() => {
+            if (searchTerm.length >= 2) {
+                performNewsServerSearch(searchTerm);
+            }
+        }, 500);
+    });
+    
+    // Handle Enter key
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const searchTerm = this.value.trim();
+            if (searchTerm.length >= 2) {
+                performNewsServerSearch(searchTerm, true);
+            }
+        }
+    });
+}
+
+// Filter news items on client side
+function filterNewsItems(searchTerm) {
+    if (!allNewsItems || allNewsItems.length === 0) {
+        initNewsItems();
+    }
+    
+    let visibleCount = 0;
+    
+    allNewsItems.forEach(item => {
+        const title = item.querySelector('.text-sm.font-semibold')?.textContent || '';
+        const content = item.querySelector('.text-xs.text-gray-600')?.textContent || '';
+        const author = item.querySelector('.text-xs.text-gray-500')?.textContent || '';
+        
+        const searchLower = searchTerm.toLowerCase();
+        const matches = searchTerm === '' || 
+            title.toLowerCase().includes(searchLower) ||
+            content.toLowerCase().includes(searchLower) ||
+            author.toLowerCase().includes(searchLower);
+        
+        if (matches) {
+            item.classList.remove('hidden');
+            visibleCount++;
+        } else {
+            item.classList.add('hidden');
+        }
+    });
+    
+    // Update results counter
+    const resultsCount = document.getElementById('resultsCount');
+    const searchResultsCounter = document.getElementById('searchResultsCounter');
+    
+    if (resultsCount) resultsCount.textContent = visibleCount;
+    
+    // Show/hide results counter and no results message
+    if (searchTerm.length >= 2) {
+        if (searchResultsCounter) searchResultsCounter.classList.remove('hidden');
+        
+        // Show no results message if nothing matches
+        if (visibleCount === 0) {
+            showNoNewsResultsMessage(searchTerm);
+        }
+    } else {
+        if (searchResultsCounter) searchResultsCounter.classList.add('hidden');
+        // Remove no results message if search is cleared
+        const noResultsElement = document.querySelector('.no-results');
+        if (noResultsElement) {
+            noResultsElement.remove();
+        }
+    }
+}
+
+// Show no results message
+function showNoNewsResultsMessage(searchTerm) {
+    const newsListContainer = document.getElementById('newsListContainer');
+    if (!newsListContainer) return;
+    
+    // Check if message already exists
+    const existingMessage = newsListContainer.querySelector('.no-results');
+    if (existingMessage) return;
+    
+    const noResultsHTML = `
+        <div class="text-center p-8 text-gray-500 no-results">
+            <i class="fas fa-search text-4xl mb-4"></i>
+            <p class="text-sm">No news found for "${searchTerm}"</p>
+            <p class="text-xs mt-2">Try different keywords</p>
+        </div>
+    `;
+    newsListContainer.insertAdjacentHTML('beforeend', noResultsHTML);
+}
+
+// Perform server search
+function performNewsServerSearch(searchTerm, forceSubmit = false) {
+    const searchLoading = document.getElementById('newsSearchLoading');
+    if (searchLoading) searchLoading.classList.remove('hidden');
+    
+    // Build URL with search parameter
+    const url = new URL(window.location);
+    const params = new URLSearchParams(url.search);
+    
+    if (searchTerm) {
+        params.set('search', searchTerm);
+    } else {
+        params.delete('search');
+    }
+    
+    // Remove page number when searching
+    params.delete('page');
+    
+    // Build new URL
+    let newUrl = '{% url "news_page" %}?' + params.toString();
+    
+    // Use AJAX to fetch filtered results
+    fetch(newUrl + '&ajax=1', {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.text();
+    })
+    .then(html => {
+        // Parse the HTML response
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        
+        // Update news list container
+        const newListContainer = doc.getElementById('newsListContainer');
+        const newsListContainer = document.getElementById('newsListContainer');
+        
+        if (newListContainer && newsListContainer) {
+            newsListContainer.innerHTML = newListContainer.innerHTML;
+            
+            // Re-initialize news items
+            initNewsItems();
+            
+            // Update results count
+            const items = newsListContainer.querySelectorAll('.news-item');
+            const resultsCount = document.getElementById('resultsCount');
+            if (resultsCount) resultsCount.textContent = items.length;
+            
+            // Show/hide results counter
+            const searchResultsCounter = document.getElementById('searchResultsCounter');
+            if (searchResultsCounter) {
+                if (searchTerm.length >= 2) {
+                    searchResultsCounter.classList.remove('hidden');
+                } else {
+                    searchResultsCounter.classList.add('hidden');
+                }
+            }
+            
+            // Add click handlers to new items
+            document.querySelectorAll('.news-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href) {
+                        e.preventDefault();
+                        loadPage(href);
+                    }
+                });
+            });
+        }
+        
+        currentNewsSearchTerm = searchTerm;
+    })
+    .catch(error => {
+        console.error('Search error:', error);
+        // Fallback to full page reload
+        if (forceSubmit) {
+            loadPage(newUrl);
+        }
+    })
+    .finally(() => {
+        const searchLoading = document.getElementById('newsSearchLoading');
+        if (searchLoading) searchLoading.classList.add('hidden');
+    });
+}
+
+// Function to select news
+function selectNews(newsId, event) {
+    if (event) {
+        event.preventDefault();
+    }
+    
+    // Mark as read via AJAX if needed
+    markNewsAsRead(newsId);
+    
+    const url = new URL(window.location);
+    url.searchParams.set('selected', newsId);
+    loadPage(url.toString());
+}
+
+// Function to show the news list (Master view)
+function showNewsList() {
+    if (window.innerWidth < 1024) {
+        const listContainer = document.getElementById('newsList');
+        const detailContainer = document.getElementById('newsDetail');
+        
+        if (listContainer && detailContainer) {
+            listContainer.classList.remove('hidden');
+            detailContainer.classList.add('hidden');
+            
+            // Update URL to remove selected parameter
+            const url = new URL(window.location);
+            url.searchParams.delete('selected');
+            window.history.pushState({}, '', url);
+        }
+    }
+}
+
+// Function to show news detail
+function showNewsDetail() {
+    if (window.innerWidth < 1024) {
+        const listContainer = document.getElementById('newsList');
+        const detailContainer = document.getElementById('newsDetail');
+        
+        if (listContainer && detailContainer) {
+            listContainer.classList.add('hidden');
+            detailContainer.classList.remove('hidden');
+            detailContainer.scrollTop = 0;
+        }
+    }
+}
+
+// Share news function
+function shareNews() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ selected_news.title }}',
+            text: 'Check out this news from NSK IT Solutions',
+            url: window.location.href,
+        });
+    } else {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('Link copied to clipboard!');
+        });
+    }
+}
+
+// Function to mark news as read
+function markNewsAsRead(newsId) {
+    fetch(`/mark-news-read/${newsId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove red dot from this news item
+            const newsItem = document.querySelector(`[href*="selected=${newsId}"]`);
+            if (newsItem) {
+                const redDot = newsItem.querySelector('.absolute.-top-1.-right-1');
+                if (redDot) redDot.remove();
+                
+                // Remove bold from title
+                const title = newsItem.querySelector('.text-sm.font-semibold');
+                if (title) title.classList.remove('font-bold');
+            }
+        }
+    });
+}
+
+// Helper function to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Initialize view based on screen size and URL
+function initializeNewsView() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasSelectedNews = urlParams.has('selected');
+    
+    if (window.innerWidth < 1024) {
+        if (hasSelectedNews) {
+            showNewsDetail();
+        } else {
+            showNewsList();
+        }
+    } else {
+        // On desktop, always show both
+        const listContainer = document.getElementById('newsList');
+        const detailContainer = document.getElementById('newsDetail');
+        
+        if (listContainer && detailContainer) {
+            listContainer.classList.remove('hidden');
+            detailContainer.classList.remove('hidden');
+        }
+    }
+    
+    // Highlight search terms in list items if search query exists
+    const searchQuery = urlParams.get('search');
+    if (searchQuery && searchQuery.length >= 2) {
+        highlightNewsSearchTerms(searchQuery);
+        
+        // Show results counter
+        const items = document.querySelectorAll('.news-item');
+        if (items.length > 0) {
+            const resultsCount = document.getElementById('resultsCount');
+            const searchResultsCounter = document.getElementById('searchResultsCounter');
+            
+            if (resultsCount) resultsCount.textContent = items.length;
+            if (searchResultsCounter) searchResultsCounter.classList.remove('hidden');
+        }
+    }
+}
+
+// Highlight search terms in content
+function highlightNewsSearchTerms(searchTerm) {
+    if (!searchTerm || searchTerm.length < 2) return;
+    
+    const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    
+    document.querySelectorAll('.news-item').forEach(item => {
+        const title = item.querySelector('.text-sm.font-semibold');
+        const content = item.querySelector('.text-xs.text-gray-600');
+        
+        if (title) {
+            title.innerHTML = title.textContent.replace(regex, '<span class="highlight">$1</span>');
+        }
+        if (content) {
+            content.innerHTML = content.textContent.replace(regex, '<span class="highlight">$1</span>');
+        }
+    });
+}
+
+// Re-evaluate view on resize
+window.addEventListener('resize', function() {
+    if (window.location.pathname.includes('news')) {
+        initializeNewsView();
+    }
+});
+
+// Make functions available globally
+window.selectNews = selectNews;
+window.showNewsList = showNewsList;
+window.showNewsDetail = showNewsDetail;
+window.shareNews = shareNews;
+</script>

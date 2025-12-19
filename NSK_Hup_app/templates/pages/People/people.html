@@ -1,0 +1,622 @@
+<!-- NSK_Hup_app\templates\pages\People\people.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>People Directory - NSK IT Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        :root {
+            --primary-red: #d84545;
+            --primary-blue: #5d678d;
+            --accent-orange: #ff7e5f;
+            --accent-teal: #2dd4bf;
+            --business-pink: #ffc0cb;
+            --business-dark-pink: #b52059;
+            --footer-dark-blue: #2c3e50;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #f0f2f5 100%);
+            min-height: 100vh;
+        }
+        
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Footer from image */
+        .inspiration-footer {
+            background-color: var(--footer-dark-blue);
+            color: white;
+            font-size: 12px;
+            padding: 20px;
+        }
+        
+        /* Role badge colors */
+        .badge-admin {
+            background-color: #dc2626;
+            color: white;
+        }
+        
+        .badge-hr {
+            background-color: #059669;
+            color: white;
+        }
+        
+        .badge-publisher {
+            background-color: #7c3aed;
+            color: white;
+        }
+        
+        .badge-user {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        /* Card hover effects */
+        .person-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .person-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: var(--primary-red);
+        }
+        
+        /* Avatar styling */
+        .avatar-placeholder {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #ff6b6b 100%);
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Filter dropdown */
+        .filter-dropdown {
+            transition: all 0.3s ease;
+            max-height: 0;
+            overflow: hidden;
+        }
+        
+        .filter-dropdown.open {
+            max-height: 300px;
+            padding-top: 1rem;
+        }
+        
+        /* Search loading indicator */
+        .search-loading {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        /* Department colors */
+        .dept-tech {
+            border-left-color: #3b82f6;
+        }
+        
+        .dept-hr {
+            border-left-color: #10b981;
+        }
+        
+        .dept-finance {
+            border-left-color: #8b5cf6;
+        }
+        
+        .dept-marketing {
+            border-left-color: #f97316;
+        }
+        
+        .dept-operations {
+            border-left-color: #ec4899;
+        }
+        
+        .dept-sales {
+            border-left-color: #ef4444;
+        }
+
+        /* Pulse animation for active status */
+        @keyframes pulse-green {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status-active {
+            animation: pulse-green 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-red': '#d84545',
+                        'primary-blue': '#5d678d',
+                        'accent-orange': '#ff7e5f',
+                        'accent-teal': '#2dd4bf',
+                        'gradient-start': '#667eea',
+                        'gradient-starts': '#2c50f0ff',
+                        'gradient-start-Icon': '#586391ff',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="min-h-screen flex flex-col">
+    <!-- HEADER / NAVIGATION BAR -->
+    {% include 'includes/navbar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto p-4 lg:p-8">
+            <!-- Page Header -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">People Directory</h1>
+                <p class="text-gray-600">Find and connect with colleagues across the organization</p>
+                
+                <!-- Stats Summary -->
+ <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mt-6">
+                    <div class="bg-white rounded-xl shadow p-3 md:p-4">
+                        <div class="flex items-center">
+                            <div class="p-2 md:p-3 rounded-lg bg-blue-100 mr-3 md:mr-4">
+                                <i class="fas fa-users text-blue-600 text-lg md:text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs md:text-sm text-gray-500">Total Employees</p>
+                                <p class="text-xl md:text-2xl font-bold text-gray-800">{{ total_users }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow p-3 md:p-4">
+                        <div class="flex items-center">
+                            <div class="p-2 md:p-3 rounded-lg bg-green-100 mr-3 md:mr-4">
+                                <i class="fas fa-user-shield text-green-600 text-lg md:text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs md:text-sm text-gray-500">Administrators</p>
+                                <p class="text-xl md:text-2xl font-bold text-gray-800">{{ admin_count }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow p-3 md:p-4">
+                        <div class="flex items-center">
+                            <div class="p-2 md:p-3 rounded-lg bg-purple-100 mr-3 md:mr-4">
+                                <i class="fas fa-user-tie text-purple-600 text-lg md:text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs md:text-sm text-gray-500">HR Personnel</p>
+                                <p class="text-xl md:text-2xl font-bold text-gray-800">{{ hr_count }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow p-3 md:p-4">
+                        <div class="flex items-center">
+                            <div class="p-2 md:p-3 rounded-lg bg-orange-100 mr-3 md:mr-4">
+                                <i class="fas fa-user-edit text-orange-600 text-lg md:text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs md:text-sm text-gray-500">Content Publishers</p>
+                                <p class="text-xl md:text-2xl font-bold text-gray-800">{{ publisher_count }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filters and Search -->
+            <div class="bg-white rounded-xl shadow p-4 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input 
+                                type="text" 
+                                id="searchInput"
+                                placeholder="Search by name, department, or role..." 
+                                class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-red focus:border-transparent"
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <div class="relative">
+                            <button 
+                                id="filterToggle"
+                                class="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                            >
+                                <i class="fas fa-filter"></i>
+                                <span>Filter</span>
+                                {% if selected_department or selected_role %}
+                                <span class="w-2 h-2 bg-primary-red rounded-full"></span>
+                                {% endif %}
+                            </button>
+                            
+                            <div id="filterDropdown" class="filter-dropdown absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg z-10 border border-gray-200">
+                                <div class="p-4">
+                                    <h3 class="font-medium text-gray-800 mb-3">Filter by</h3>
+                                    
+                                    <!-- Department Filter -->
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Department</label>
+                                        <select id="departmentFilter" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-red">
+                                            <option value="">All Departments</option>
+                                            {% for dept in departments %}
+                                            <option value="{{ dept }}" {% if dept == selected_department %}selected{% endif %}>{{ dept }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- Role Filter -->
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                                        <select id="roleFilter" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-red">
+                                            <option value="">All Roles</option>
+                                            {% for role_key, role_name in role_choices %}
+                                            <option value="{{ role_key }}" {% if role_key == selected_role %}selected{% endif %}>{{ role_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="flex justify-between">
+                                        <button id="clearFilters" class="text-sm text-gray-600 hover:text-primary-red">
+                                            Clear filters
+                                        </button>
+                                        <button id="applyFilters" class="px-4 py-2 bg-primary-red text-white rounded-lg hover:bg-red-600">
+                                            Apply
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+{% comment %}
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-gray-600">View:</span>
+                                <button id="viewGrid" class="p-2 rounded-lg hover:bg-gray-100 active-view">
+                                    <i class="fas fa-th-large"></i>
+                                </button>
+                                <button id="viewList" class="p-2 rounded-lg hover:bg-gray-100">
+                                    <i class="fas fa-list"></i>
+                                </button>
+                            </div>
+{% endcomment %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- People Grid/List -->
+            <div id="peopleContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for user in users %}
+                <div class="person-card bg-white rounded-2xl shadow-sm p-5 flex flex-col items-center relative hover:shadow-lg transition-all duration-300">
+                    <!-- Card Header -->
+                    <div class="w-full flex justify-between items-center mb-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-green-500 status-active"></div>
+                            <span class="text-xs text-gray-500">Active</span>
+                        </div>
+                        
+                        <!-- Role Badge -->
+                        {% with role=user.profile.role %}
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full 
+                            {% if role == 'admin' %}badge-admin
+                            {% elif role == 'hr-personnel' %}badge-hr
+                            {% elif role == 'content-publisher' %}badge-publisher
+                            {% else %}badge-user
+                            {% endif %}">
+                            {{ user.profile.get_user_role_display }}
+                        </span>
+                        {% endwith %}
+                    </div>
+                    
+                    <!-- Avatar -->
+                    <div class="relative mb-4">
+                        <div class="w-20 h-20 rounded-full flex items-center justify-center overflow-hidden avatar-placeholder">
+                            {% if user.first_name and user.last_name %}
+                            <span class="text-xl">{{ user.first_name|first }}{{ user.last_name|first }}</span>
+                            {% else %}
+                            <span class="text-xl">{{ user.username|first|upper }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Icons -->
+                    <div class="flex space-x-4 text-gray-400 mb-4">
+                        <button class="hover:text-primary-red transition-colors" title="Chat">
+                            <i class="fas fa-comment"></i>
+                        </button>
+                        <button class="hover:text-primary-red transition-colors" title="Email">
+                            <i class="fas fa-envelope"></i>
+                        </button>
+                        <button class="hover:text-primary-red transition-colors" title="Call">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                        <button class="hover:text-primary-red transition-colors" title="Schedule">
+                            <i class="fas fa-calendar"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- User Info -->
+                    <h2 class="text-gray-800 font-semibold text-lg mb-1">
+                        {{ user.get_full_name|default:user.username }}
+                    </h2>
+                    <p class="text-gray-500 text-sm mb-4">{{ user.email }}</p>
+                    
+                    <!-- Details -->
+                    <div class="w-full space-y-3">
+                        <!-- Department -->
+                        {% if user.profile.department %}
+                        <div class="bg-blue-50 text-blue-800 text-xs px-3 py-2 rounded flex items-center">
+                            <i class="fas fa-building mr-2"></i>
+                            {{ user.profile.department }}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- User since -->
+                        <div class="bg-gray-50 text-gray-700 text-xs px-3 py-2 rounded flex items-center">
+                            <i class="fas fa-calendar-alt mr-2"></i>
+                            Joined {{ user.date_joined|date:"M Y" }}
+                        </div>
+                        
+                        <!-- Last login -->
+                        <div class="bg-gray-50 text-gray-700 text-xs px-3 py-2 rounded flex items-center">
+                            <i class="fas fa-clock mr-2"></i>
+                            Last active: {{ user.last_login|timesince }} ago
+                        </div>
+                    </div>
+                    
+                    <!-- Action Button -->
+{% comment %}
+                        <button class="mt-4 w-full py-2 bg-primary-red text-white rounded-lg hover:bg-red-600 transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-user-plus"></i>
+                            Connect
+                        </button>
+{% endcomment %}
+                </div>
+                {% empty %}
+                <div class="col-span-full text-center py-12">
+                    <i class="fas fa-users text-4xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-medium text-gray-500">No users found</h3>
+                    <p class="text-gray-400">Try adjusting your search or filters</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if users.has_other_pages %}
+            <div class="mt-8 flex justify-center">
+                <nav class="flex items-center gap-2">
+                    {% if users.has_previous %}
+                    <a href="?page={{ users.previous_page_number }}{% if selected_department %}&department={{ selected_department }}{% endif %}{% if selected_role %}&role={{ selected_role }}{% endif %}" 
+                       class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    {% endif %}
+                    
+                    {% for num in users.paginator.page_range %}
+                        {% if users.number == num %}
+                        <span class="px-4 py-2 bg-primary-red text-white rounded-lg">{{ num }}</span>
+                        {% elif num > users.number|add:'-3' and num < users.number|add:'3' %}
+                        <a href="?page={{ num }}{% if selected_department %}&department={{ selected_department }}{% endif %}{% if selected_role %}&role={{ selected_role }}{% endif %}" 
+                           class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                            {{ num }}
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if users.has_next %}
+                    <a href="?page={{ users.next_page_number }}{% if selected_department %}&department={{ selected_department }}{% endif %}{% if selected_role %}&role={{ selected_role }}{% endif %}" 
+                       class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    {% endif %}
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    {% include 'includes/footer.html' %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filter dropdown toggle
+            const filterToggle = document.getElementById('filterToggle');
+            const filterDropdown = document.getElementById('filterDropdown');
+            
+            filterToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                filterDropdown.classList.toggle('open');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                filterDropdown.classList.remove('open');
+            });
+            
+            // Prevent dropdown from closing when clicking inside it
+            filterDropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+            
+            // Apply filters
+            const applyFilters = document.getElementById('applyFilters');
+            applyFilters.addEventListener('click', function() {
+                const department = document.getElementById('departmentFilter').value;
+                const role = document.getElementById('roleFilter').value;
+                
+                let url = '?';
+                if (department) url += `department=${department}&`;
+                if (role) url += `role=${role}`;
+                
+                // Remove trailing & or ? if empty
+                url = url.replace(/[&?]$/, '');
+                if (url === '?') url = '';
+                
+                window.location.href = url || window.location.pathname;
+            });
+            
+            // Clear filters
+            const clearFilters = document.getElementById('clearFilters');
+            clearFilters.addEventListener('click', function() {
+                window.location.href = window.location.pathname;
+            });
+            
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            let searchTimeout;
+            
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                
+                // Show loading indicator
+                if (!this.parentNode.querySelector('.search-loading')) {
+                    const loading = document.createElement('div');
+                    loading.className = 'search-loading';
+                    loading.innerHTML = '<i class="fas fa-spinner fa-spin text-gray-400"></i>';
+                    this.parentNode.appendChild(loading);
+                }
+                
+                searchTimeout = setTimeout(() => {
+                    const searchTerm = this.value.toLowerCase();
+                    const peopleCards = document.querySelectorAll('.person-card');
+                    
+                    peopleCards.forEach(card => {
+                        const name = card.querySelector('h2').textContent.toLowerCase();
+                        const email = card.querySelector('p.text-gray-500').textContent.toLowerCase();
+                        const department = card.querySelector('.bg-blue-50')?.textContent.toLowerCase() || '';
+                        const role = card.querySelector('span[class*="badge-"]').textContent.toLowerCase();
+                        
+                        const match = name.includes(searchTerm) || 
+                                    email.includes(searchTerm) || 
+                                    department.includes(searchTerm) ||
+                                    role.includes(searchTerm);
+                        
+                        card.style.display = match ? 'flex' : 'none';
+                    });
+                    
+                    // Remove loading indicator
+                    const loading = this.parentNode.querySelector('.search-loading');
+                    if (loading) loading.remove();
+                }, 500);
+            });
+            
+            // View toggle
+            const viewGrid = document.getElementById('viewGrid');
+            const viewList = document.getElementById('viewList');
+            const peopleContainer = document.getElementById('peopleContainer');
+            
+            viewGrid.addEventListener('click', function() {
+                peopleContainer.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6';
+                viewGrid.classList.add('bg-gray-100');
+                viewList.classList.remove('bg-gray-100');
+            });
+            
+            viewList.addEventListener('click', function() {
+                peopleContainer.className = 'grid grid-cols-1 gap-4';
+                viewList.classList.add('bg-gray-100');
+                viewGrid.classList.remove('bg-gray-100');
+                
+                // Update cards for list view
+                const cards = document.querySelectorAll('.person-card');
+                cards.forEach(card => {
+                    card.className = 'person-card bg-white rounded-xl shadow-sm p-4 flex flex-row items-center gap-4 hover:shadow-lg transition-all duration-300';
+                    
+                    // Adjust avatar size for list view
+                    const avatar = card.querySelector('.avatar-placeholder');
+                    if (avatar) {
+                        avatar.className = 'w-16 h-16 rounded-full flex items-center justify-center overflow-hidden avatar-placeholder flex-shrink-0';
+                    }
+                    
+                    // Adjust text alignment
+                    const textContainer = card.querySelector('div.w-full.space-y-3');
+                    if (textContainer) {
+                        textContainer.className = 'w-full space-y-2';
+                    }
+                });
+            });
+            
+            // Connect button functionality
+            const connectButtons = document.querySelectorAll('button.bg-primary-red');
+            connectButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const userName = this.closest('.person-card').querySelector('h2').textContent;
+                    alert(`Connection request sent to ${userName}!`);
+                    
+                    // Change button state
+                    this.innerHTML = '<i class="fas fa-check"></i> Request Sent';
+                    this.className = 'mt-4 w-full py-2 bg-gray-100 text-gray-600 rounded-lg flex items-center justify-center gap-2 cursor-default';
+                    this.disabled = true;
+                });
+            });
+            
+            // Quick filter for departments
+            const departmentElements = document.querySelectorAll('.bg-blue-50');
+            departmentElements.forEach(element => {
+                element.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const department = this.textContent.trim();
+                    document.getElementById('departmentFilter').value = department;
+                    applyFilters.click();
+                });
+            });
+            
+            // Role filter badges
+            const roleBadges = document.querySelectorAll('span[class*="badge-"]');
+            roleBadges.forEach(badge => {
+                badge.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const roleText = this.textContent.trim().toLowerCase();
+                    let roleValue = '';
+                    
+                    // Map display name to role value
+                    if (roleText === 'admin') roleValue = 'admin';
+                    else if (roleText === 'hr personnel') roleValue = 'hr-personnel';
+                    else if (roleText === 'content publisher') roleValue = 'content-publisher';
+                    else if (roleText === 'end user') roleValue = 'end-user';
+                    
+                    if (roleValue) {
+                        document.getElementById('roleFilter').value = roleValue;
+                        applyFilters.click();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
